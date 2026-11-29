@@ -378,8 +378,52 @@ JP_CAMPUS_ZH = {
 }
 
 
+def _inline(t):
+    """本文の行内記法（chinichi_OS lib/site-posts/markup.ts と同じ）：**太字**、[文字](リンク)。/ で始まるリンクは中国語サイトのパス。"""
+    def link(m):
+        u = m.group(2).replace("&amp;", "&")
+        if not re.match(r"https?://|/(?!/)", u):
+            return m.group(1)
+        u = "https://www.chinichi.com" + u if u.startswith("/") else u
+        return f'<a href="{esc(u)}" rel="noopener">{m.group(1)}</a>'
+    t = re.sub(r"\[([^\[\]\n]{1,60})\]\(([^()\s]{1,300})\)", link, esc(t))
+    return re.sub(r"\*\*([^*\n]{1,120})\*\*", r"<strong>\1</strong>", t)
+
+
 def _paras(text):
-    return "".join("<p>" + esc(p.strip()).replace("\n", "<br>") + "</p>" for p in re.split(r"\n\s*\n", text or "") if p.strip())
+    """空行=段落、「## 」=小見出し、「- 」=箇条書き。「[图n]」の行は捨てる（写真は文末にまとめて載せる）。"""
+    out, buf, lis = [], [], []
+
+    def flush():
+        if buf:
+            out.append("<p>" + "<br>".join(_inline(x) for x in buf) + "</p>")
+            buf.clear()
+        if lis:
+            out.append("<ul>" + "".join(f"<li>{_inline(x)}</li>" for x in lis) + "</ul>")
+            lis.clear()
+    for line in (text or "").replace("\r", "").split("\n"):
+        t = line.strip()
+        if not t or re.fullmatch(r"\[[图図]\s*\d\]", t):
+            flush()
+        elif t.startswith("## "):
+            flush()
+            out.append(f"<h2>{esc(t[3:].strip())}</h2>")
+        elif t.startswith("- "):
+            if buf:
+                flush()
+            lis.append(t[2:].strip())
+        else:
+            if lis:
+                flush()
+            buf.append(t)
+    flush()
+    return "".join(out)
+
+
+def _plain(text):
+    t = re.sub(r"(?m)^\s*\[[图図]\s*\d\]\s*$|^\s*## |^\s*- ", "", text or "")
+    t = re.sub(r"\[([^\[\]]+)\]\([^()]+\)", r"\1", t).replace("**", "")
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def _post_img(im, cls=""):
@@ -433,7 +477,7 @@ def render_site_posts_ja(posts):
                "contentLocation": {"@type": "Place", "name": name, "address": addr}}
         if x["images"]:
             art["image"] = [BASE + im["src"] + "-1600.jpg" for im in x["images"]]
-        desc = (x.get("summaryJa") or re.sub(r"\s+", " ", x["bodyJa"]))[:120]
+        desc = (x.get("summaryJa") or _plain(x["bodyJa"]))[:120]
         emit("ja", x["ja_path"], x["titleJa"], desc, body, ld(bc("ja", items), art) + hreflang(x), priority="0.6")
 
 
@@ -463,7 +507,7 @@ def render_site_posts(posts):
                "contentLocation": {"@type": "Place", "name": name, "address": addr}}
         if x["images"]:
             art["image"] = [BASE + im["src"] + "-1600.jpg" for im in x["images"]]
-        desc = (x.get("summary") or re.sub(r"\s+", " ", x["body"]))[:120]
+        desc = (x.get("summary") or _plain(x["body"]))[:120]
         emit("zh", x["path"], x["title"], desc, art_body, ld(bc("zh", items), art) + hreflang(x), priority="0.6")
 
 
