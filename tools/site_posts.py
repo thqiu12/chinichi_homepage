@@ -11,6 +11,7 @@
   SITE_POSTS_REQUIRED  1 のとき取得失敗でビルドを止める（本番デプロイ用：失敗したまま公開すると記事が一時的に消えるため）
 """
 import io, json, os, re, sys, urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
 API = os.environ.get("SITE_POSTS_API", "https://chinichi-os.com/api/public/site-posts")
@@ -20,6 +21,16 @@ try:
     from PIL import Image
 except ImportError:
     Image = None
+
+
+def event_time(iso):
+    """開催日時（API は UTC）→ 日本時間。時刻未定（北京時間 0:00 で保存）のときは日付だけ。"""
+    if not iso:
+        return ""
+    t = datetime.fromisoformat(iso[:19])
+    if (t.hour, t.minute) == (16, 0):
+        return (t + timedelta(hours=8)).strftime("%Y-%m-%d")
+    return (t + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
 
 
 def _fetch(url, timeout=30):
@@ -59,6 +70,10 @@ def load(dist: Path):
     items = []
     for p in data.get("items", []):
         if p.get("campusSlug") not in JP_CAMPUSES:
+            continue
+        # 中国語サイトの既存ニュースを管理画面に移したもの（id が「2026-11-…」）は中国語サイトだけに載せる。
+        # 同じ本文を2サイトに重複して載せないため。日文版を書いた場合は載せる。
+        if re.match(r"20\d\d-\d\d-", p["id"]) and not p.get("titleJa"):
             continue
         pid = re.sub(r"[^a-z0-9]", "", p["id"].lower())
         imgs = []
