@@ -18,7 +18,7 @@ API = os.environ.get("SITE_POSTS_API", "https://chinichi-os.com/api/public/site-
 JP_CAMPUSES = {"tokyo": "东京", "osaka": "大阪", "kyoto": "京都"}
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
 except ImportError:
     Image = None
 
@@ -40,19 +40,24 @@ def _fetch(url, timeout=30):
 
 
 def _save_image(data, out_dir, base):
+    """400/800/1600.webp と 800.jpg（予備・OGP用）。撮影の向きを補正し、撮影情報は残さない。戻り値は (幅, 高さ)、失敗は None。"""
     if Image is None:
-        for w in (800, 1600):
-            (out_dir / f"{base}-{w}.jpg").write_bytes(data)
-        return True
+        for n in ("400.webp", "800.webp", "1600.webp", "800.jpg"):
+            (out_dir / f"{base}-{n}").write_bytes(data)
+        return 800, 600
     try:
-        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     except Exception:  # noqa: BLE001
-        return False
-    for w in (1600, 800):
+        return None
+    size = None
+    for w in (400, 800, 1600):
         x = im.copy()
-        x.thumbnail((w, w))
-        x.save(out_dir / f"{base}-{w}.jpg", quality=80, optimize=True, progressive=True)
-    return True
+        x.thumbnail((w, w * 2))
+        x.save(out_dir / f"{base}-{w}.webp", quality=76, method=5)
+        if w == 800:
+            x.save(out_dir / f"{base}-800.jpg", quality=80, optimize=True, progressive=True)
+            size = x.size
+    return size
 
 
 def load(dist: Path):
@@ -71,10 +76,6 @@ def load(dist: Path):
     for p in data.get("items", []):
         if p.get("campusSlug") not in JP_CAMPUSES:
             continue
-        # 中国語サイトの既存ニュースを管理画面に移したもの（id が「2026-11-…」）は中国語サイトだけに載せる。
-        # 同じ本文を2サイトに重複して載せないため。日文版を書いた場合は載せる。
-        if re.match(r"20\d\d-\d\d-", p["id"]) and not p.get("titleJa"):
-            continue
         pid = re.sub(r"[^a-z0-9]", "", p["id"].lower())
         imgs = []
         for k, im in enumerate(p.get("images") or []):
@@ -85,9 +86,9 @@ def load(dist: Path):
                 ok = _save_image(_fetch(im["url"]), out_dir, f"{pid}-{k}")
             except Exception as e:  # noqa: BLE001
                 print("  ! 画像の取得に失敗", p["id"], e)
-                ok = False
+                ok = None
             if ok:
-                imgs.append({"src": f"/static/img/posts/{pid}-{k}", "alt": im.get("alt", "")})
+                imgs.append({"src": f"/static/img/posts/{pid}-{k}", "alt": im.get("alt", ""), "w": ok[0], "h": ok[1]})
         x = {k: p.get(k) for k in ("id", "campus", "campusSlug", "division", "kind", "kindLabel", "title", "summary", "body",
                                     "eventAt", "publishedAt", "updatedAt", "titleJa", "summaryJa", "bodyJa")}
         x.update(images=imgs, date=(p.get("publishedAt") or "")[:10], path=f"/zh/news/{pid}/", ja_path=None)

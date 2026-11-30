@@ -390,9 +390,9 @@ def _inline(t):
     return re.sub(r"\*\*([^*\n]{1,120})\*\*", r"<strong>\1</strong>", t)
 
 
-def _paras(text):
-    """空行=段落、「## 」=小見出し、「- 」=箇条書き。「[图n]」の行は捨てる（写真は文末にまとめて載せる）。"""
-    out, buf, lis = [], [], []
+def _paras(text, figs=()):
+    """空行=段落、「## 」=小見出し、「- 」=箇条書き。「[图n]」の行に n 枚目の写真（figs）を入れる。使わなかった写真は文末にまとめる。"""
+    out, buf, lis, used = [], [], [], set()
 
     def flush():
         if buf:
@@ -403,8 +403,13 @@ def _paras(text):
             lis.clear()
     for line in (text or "").replace("\r", "").split("\n"):
         t = line.strip()
-        if not t or re.fullmatch(r"\[[图図]\s*\d\]", t):
+        m = re.fullmatch(r"\[[图図]\s*(\d)\]", t)
+        if not t or m:
             flush()
+            k = int(m.group(1)) - 1 if m else -1
+            if 0 <= k < len(figs) and k not in used:
+                used.add(k)
+                out.append(figs[k])
         elif t.startswith("## "):
             flush()
             out.append(f"<h2>{esc(t[3:].strip())}</h2>")
@@ -417,7 +422,7 @@ def _paras(text):
                 flush()
             buf.append(t)
     flush()
-    return "".join(out)
+    return "".join(out + [f for k, f in enumerate(figs) if k not in used])
 
 
 def _plain(text):
@@ -426,17 +431,26 @@ def _plain(text):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def _post_img(im, cls=""):
-    return (f'<img src="{im["src"]}-800.jpg" srcset="{im["src"]}-800.jpg 800w, {im["src"]}-1600.jpg 1600w" '
-            f'sizes="(max-width: 900px) 100vw, 760px" width="800" height="600" alt="{esc(im.get("alt", ""))}" class="{cls}" loading="lazy">')
+def _post_img(im, cls="", sizes="(max-width: 900px) 100vw, 760px", eager=False):
+    b = im["src"]
+    if "w" in im:  # 管理画面の写真（site_posts が webp を作っている）
+        st = f"{b}-400.webp 400w, {b}-800.webp 800w, {b}-1600.webp 1600w"
+    else:  # 見本データ
+        st = f"{b}-800.jpg 800w, {b}-1600.jpg 1600w"
+    return (f'<img src="{b}-800.jpg" srcset="{st}" sizes="{sizes}" width="{im.get("w", 800)}" height="{im.get("h", 600)}" '
+            f'alt="{esc(im.get("alt", ""))}" class="{cls}" ' + ('loading="eager" fetchpriority="high">' if eager else 'loading="lazy" decoding="async">'))
 
 
-def post_cards(items, limit=12):
+def _figs(images, cap=True):
+    return [f"<figure>{_post_img(im)}" + (f"<figcaption>{esc(im['alt'])}</figcaption>" if cap and im.get("alt") else "") + "</figure>" for im in images]
+
+
+def post_cards(items, limit=12, first_eager=False):
     out = []
     for x in items[:limit]:
         label = x.get("kindLabel") or ""
-        when = f'活动时间 {site_posts.event_time(x["eventAt"])}' if x["kind"] == "EVENT" and x.get("eventAt") else x["date"]
-        thumb = _post_img(x["images"][0], "pc-img") if x.get("images") else f'<div class="pc-img pc-noimg" aria-hidden="true"><span>{esc(label)}</span></div>'
+        when = f'活动时间 {site_posts.event_time(x["eventAt"])}' if x["kind"] == "EVENT" and site_posts.event_time(x.get("eventAt")) not in ("", x["date"]) else x["date"]
+        thumb = _post_img(x["images"][0], "pc-img", "(max-width: 520px) 100vw, (max-width: 900px) 50vw, 380px", eager=first_eager and x is items[0]) if x.get("images") else f'<div class="pc-img pc-noimg" aria-hidden="true"><span>{esc(label)}</span></div>'
         out.append(f'<a class="pcard rv" href="{x["path"]}">{thumb}<div class="pc-b"><span class="pc-k">{esc(label)}'
                    f'{" · " + esc(x["division"]) if x.get("division") else ""}</span><b>{esc(x["title"])}</b>'
                    f'<span class="pc-d">{esc(x["campus"])} · {when}</span></div></a>')
@@ -466,9 +480,9 @@ def render_site_posts_ja(posts):
         ev = f'　開催：{site_posts.event_time(x["eventAt"])}' if x.get("eventAt") else ""
         meta = f'<p class="meta"><time datetime="{x["date"]}">{x["date"]}</time>　{esc(name)}　{esc(label)}{esc(ev)}</p>'
         # 配图说明は中国語なので、日本語ページでは日本語の標題を代替テキストにする（簡体字を載せない）
-        figs = "".join(f"<figure>{_post_img({**im, 'alt': x['titleJa']})}</figure>" for im in x["images"])
+        figs = _figs([{**im, "alt": x["titleJa"]} for im in x["images"]], cap=False)
         body = (pagehead("ja", "/news/", items, esc(x["titleJa"]), x.get("summaryJa") or "", meta, img=False) +
-                f'<div class="w content"><div class="layout"><article class="prose">{_paras(x["bodyJa"])}{figs}'
+                f'<div class="w content"><div class="layout"><article class="prose">{_paras(x["bodyJa"], figs)}'
                 f'<h2>{esc(name)}</h2><p>所在地：{esc(addr)}（{esc(access)}）<br>入塾相談：{TEL_JP}</p>'
                 f'<p><a href="{x["path"]}">中国語版を読む</a>　<a href="/news/">← ニュース一覧</a></p></article>{SIDE["ja"]}</div></div>')
         art = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": x["titleJa"], "inLanguage": "ja",
@@ -476,29 +490,28 @@ def render_site_posts_ja(posts):
                "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + x["ja_path"],
                "contentLocation": {"@type": "Place", "name": name, "address": addr}}
         if x["images"]:
-            art["image"] = [BASE + im["src"] + "-1600.jpg" for im in x["images"]]
+            art["image"] = [BASE + im["src"] + "-800.jpg" for im in x["images"]]
         desc = (x.get("summaryJa") or _plain(x["bodyJa"]))[:120]
         emit("ja", x["ja_path"], x["titleJa"], desc, body, ld(bc("ja", items), art) + hreflang(x), priority="0.6")
 
 
 def render_site_posts(posts):
     items = [(None, "日本校区动态")]
-    lead = "东京、大阪、京都校区的活动、讲座、合格喜报和学员故事，由各校区老师撰写、校区负责人审核后发布。"
+    lead = "东京、大阪、京都校区的活动、讲座、合格喜报和学员故事。"
     body = (pagehead("zh", "/zh/news/", items, "日本校区动态", lead) +
-            f'<div class="w content">{post_cards(posts, 60) or "<p>各校区的动态正在整理中。</p>"}'
+            f'<div class="w content">{post_cards(posts, 60, True) or "<p>各校区的动态正在整理中。</p>"}'
             f'<p class="note" style="margin-top:28px">中国国内校区（成都、上海、杭州、广州、西安、武汉）的动态见 <a href="https://www.chinichi.com/campus/">中国官网</a>。</p></div>')
     emit("zh", "/zh/news/", "日本校区动态", "知日塾东京、大阪、京都校区的最新动态：活动讲座、合格喜报、学员故事。", body, ld(bc("zh", items)), priority="0.7")
     for x in posts:
         name, addr, access, tel = JP_CAMPUS_ZH[x["campusSlug"]]
         ja_link = f'<a href="{x["ja_path"]}" lang="ja">日本語版</a>　' if x.get("ja_path") else ""
         items = [("/zh/news/", "日本校区动态"), (None, x["title"])]
-        ev = f'　活动时间：{site_posts.event_time(x["eventAt"])}' if x.get("eventAt") else ""
+        ev = f'　活动时间：{site_posts.event_time(x["eventAt"])}' if site_posts.event_time(x.get("eventAt")) not in ("", x["date"]) else ""
         meta = (f'<p class="meta">{esc(x["campus"])} · {esc(x.get("kindLabel") or "")}{" · " + esc(x["division"]) if x.get("division") else ""}'
                 f' · <time datetime="{x["date"]}">{x["date"]}</time>{esc(ev)}</p>')
-        figs = "".join(f"<figure>{_post_img(im)}" + (f"<figcaption>{esc(im['alt'])}</figcaption>" if im.get("alt") else "") + "</figure>"
-                       for im in x["images"])
+        figs = _figs(x["images"])
         art_body = (pagehead("zh", "/zh/news/", items, esc(x["title"]), x.get("summary") or "", meta, img=False) +
-                    f'<div class="w content"><div class="layout"><article class="prose">{_paras(x["body"])}{figs}'
+                    f'<div class="w content"><div class="layout"><article class="prose">{_paras(x["body"], figs)}'
                     f'<h2>{esc(name)}</h2><p>地址：{esc(addr)}（{esc(access)}）<br>电话：{esc(tel)}</p>'
                     f'<p>{ja_link}<a href="/zh/news/">← 日本校区动态</a></p></article>{SIDE["zh"]}</div></div>')
         art = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": x["title"], "inLanguage": "zh-CN",
@@ -506,7 +519,7 @@ def render_site_posts(posts):
                "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + x["path"],
                "contentLocation": {"@type": "Place", "name": name, "address": addr}}
         if x["images"]:
-            art["image"] = [BASE + im["src"] + "-1600.jpg" for im in x["images"]]
+            art["image"] = [BASE + im["src"] + "-800.jpg" for im in x["images"]]
         desc = (x.get("summary") or _plain(x["body"]))[:120]
         emit("zh", x["path"], x["title"], desc, art_body, ld(bc("zh", items), art) + hreflang(x), priority="0.6")
 
