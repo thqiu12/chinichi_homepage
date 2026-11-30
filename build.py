@@ -435,7 +435,7 @@ def post_cards(items, limit=12):
     out = []
     for x in items[:limit]:
         label = x.get("kindLabel") or ""
-        when = f'活动时间 {x["eventAt"][:16].replace("T", " ")}' if x["kind"] == "EVENT" and x.get("eventAt") else x["date"]
+        when = f'活动时间 {site_posts.event_time(x["eventAt"])}' if x["kind"] == "EVENT" and x.get("eventAt") else x["date"]
         thumb = _post_img(x["images"][0], "pc-img") if x.get("images") else f'<div class="pc-img pc-noimg" aria-hidden="true"><span>{esc(label)}</span></div>'
         out.append(f'<a class="pcard rv" href="{x["path"]}">{thumb}<div class="pc-b"><span class="pc-k">{esc(label)}'
                    f'{" · " + esc(x["division"]) if x.get("division") else ""}</span><b>{esc(x["title"])}</b>'
@@ -463,7 +463,7 @@ def render_site_posts_ja(posts):
         name, addr, access = JP_CAMPUS_JA[x["campusSlug"]]
         items = [("/news/", "ニュース"), (None, x["titleJa"])]
         label = JA_KIND.get(x["kind"], "") + (f'・{JA_DIV[x["division"]]}' if x.get("division") in JA_DIV else "")
-        ev = f'　開催：{x["eventAt"][:16].replace("T", " ")}' if x.get("eventAt") else ""
+        ev = f'　開催：{site_posts.event_time(x["eventAt"])}' if x.get("eventAt") else ""
         meta = f'<p class="meta"><time datetime="{x["date"]}">{x["date"]}</time>　{esc(name)}　{esc(label)}{esc(ev)}</p>'
         # 配图说明は中国語なので、日本語ページでは日本語の標題を代替テキストにする（簡体字を載せない）
         figs = "".join(f"<figure>{_post_img({**im, 'alt': x['titleJa']})}</figure>" for im in x["images"])
@@ -492,7 +492,7 @@ def render_site_posts(posts):
         name, addr, access, tel = JP_CAMPUS_ZH[x["campusSlug"]]
         ja_link = f'<a href="{x["ja_path"]}" lang="ja">日本語版</a>　' if x.get("ja_path") else ""
         items = [("/zh/news/", "日本校区动态"), (None, x["title"])]
-        ev = f'　活动时间：{x["eventAt"][:16].replace("T", " ")}' if x.get("eventAt") else ""
+        ev = f'　活动时间：{site_posts.event_time(x["eventAt"])}' if x.get("eventAt") else ""
         meta = (f'<p class="meta">{esc(x["campus"])} · {esc(x.get("kindLabel") or "")}{" · " + esc(x["division"]) if x.get("division") else ""}'
                 f' · <time datetime="{x["date"]}">{x["date"]}</time>{esc(ev)}</p>')
         figs = "".join(f"<figure>{_post_img(im)}" + (f"<figcaption>{esc(im['alt'])}</figcaption>" if im.get("alt") else "") + "</figure>"
