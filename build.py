@@ -249,12 +249,12 @@ def render_page(p, latest):
         extra = ld(ORG, {"@context": "https://schema.org", "@type": "WebSite", "name": "知日塾", "url": BASE + path, "inLanguage": "ja" if lang == "ja" else "zh-CN"})
         emit(lang, path, p["title"], p["description"], body, extra, priority=p.get("priority", "1.0"))
         return
-    items = [(None, p.get("h1", p["title"]))]
+    items = ([tuple(p["parent"])] if p.get("parent") else []) + [(None, p.get("h1", p["title"]))]
     inner = f'<div class="prose">{p["body"]}</div>'
     if p.get("side", True):
         inner = f'<div class="layout">{inner}{SIDE[lang]}</div>'
     body = pagehead(lang, path, items, esc(p.get("h1", p["title"])), p.get("lead", "")) + f'<div class="w content">{inner}</div>'
-    emit(lang, path, p["title"], p["description"], body, ld(bc(lang, items)))
+    emit(lang, path, p["title"], p["description"], body, ld(bc(lang, items), *[dict(o, parentOrganization={"@id": ORG["@id"]}) for o in p.get("ld", [])]))
     PAGES.append(p)
 
 
@@ -531,7 +531,9 @@ def old_target(p, posts):
             return x["path"]
     rules = [(r"^/course/?$", "/courses/"), (r"^/course1/", "/courses/undergraduate/"), (r"^/course2/", "/courses/graduate/"), (r"^/course3/", "/courses/art/"),
              (r"^/course4/", "/courses/music/"), (r"^/course5/", "/courses/sgu/"), (r"^/course6/", "/courses/eju/"), (r"^/case", "/results/"),
-             (r"^/(news\d|new2)/", "/news/"), (r"^/team", "/teachers/"), (r"^/job", "/recruit/"), (r"^/xiaoqu", "/access/"),
+             (r"^/(news\d|new2)/", "/news/"), (r"^/team", "/teachers/"), (r"^/job", "/recruit/"),
+             (r"^/xiaoqu/1[567]\.html", "/access/tokyo/"), (r"^/xiaoquDetail/osaka", "/access/osaka/"), (r"^/xiaoquDetail/kyoto", "/access/kyoto/"),
+             (r"^/xiaoqu", "/access/"),
              (r"^/(dingzhi|dzdetail)", "/courses/")]
     for pat, to in rules:
         if re.match(pat, p):
