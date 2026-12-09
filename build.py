@@ -99,7 +99,8 @@ def foot(lang):
         cta = (f'<section class="cta" id="cta"><div class="w"><h2>目標の大学を、<br>教えてください。</h2><p>志望校・専攻・いまの日本語力をうかがい、書面でプランをお出しします。'
                f'入塾相談 {TEL_JP}（日本）／{TEL_CN}（中国）</p><a class="b" href="/contact/">無料の進学相談 →</a></div></section>')
         cols = [("コース", [("/courses/undergraduate/", "学部進学"), ("/courses/graduate/", "大学院進学"), ("/courses/art/", "知日美術 CHIART"),
-                          ("/courses/acg/", "ACG 学部"), ("/courses/music/", "知日音楽 CHIMUSIC"), ("/courses/sports/", "元気体育"), ("/courses/eju/", "EJU・日本語")]),
+                          ("/courses/acg/", "ACG 学部"), ("/courses/music/", "知日音楽 CHIMUSIC"), ("/courses/sports/", "元気体育"), ("/courses/eju/", "EJU・日本語"),
+                          ("/ryugakusei/", "中国人留学生の方へ")]),
                 ("知日塾", [("/about/", "知日について"), ("/results/", "合格実績"), ("/teachers/", "講師紹介"), ("/access/", "拠点・アクセス"),
                           ("/news/", "ニュース"), ("/recruit/", "採用情報"), ("/contact/", "お問い合わせ")]),
                 ("法人の方へ", [("/corporate/", "法人トップ"), ("/corporate/university/", "大学提携・送り出し"), ("/corporate/recruit/", "人材紹介・採用支援"),
@@ -254,7 +255,7 @@ def render_page(p, latest):
     if p.get("side", True):
         inner = f'<div class="layout">{inner}{SIDE[lang]}</div>'
     body = pagehead(lang, path, items, esc(p.get("h1", p["title"])), p.get("lead", "")) + f'<div class="w content">{inner}</div>'
-    emit(lang, path, p["title"], p["description"], body, ld(bc(lang, items), *[dict(o, parentOrganization={"@id": ORG["@id"]}) for o in p.get("ld", [])]))
+    emit(lang, path, p["title"], p["description"], body, ld(bc(lang, items), *[dict(o, parentOrganization={"@id": ORG["@id"]}) if o.get("@type") == "EducationalOrganization" else o for o in p.get("ld", [])]))
     PAGES.append(p)
 
 
