@@ -237,6 +237,9 @@ FIGS = {
     "hq-floors": '<figure class="hqf"><picture><source type="image/webp" srcset="/static/img/site/tokyo-hq-axo-800.webp 800w, /static/img/site/tokyo-hq-axo-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 760px">'
                  '<img src="/static/img/site/tokyo-hq-axo-1600.jpg" srcset="/static/img/site/tokyo-hq-axo-800.jpg 800w, /static/img/site/tokyo-hq-axo-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 760px" width="1600" height="1661" alt="知日塾 東京本部（第二菊月ビル）の各階を分解したアイソメ図と建物の外観。1階 受付・面談室、2階 大教室、3〜6階 教室、7階 自習スペース・事務室"></picture>'
                  '<figcaption>東京本部の各階（左）と建物の外観（右）</figcaption></figure>',
+    "osaka-floors": '<figure class="hqf"><picture><source type="image/webp" srcset="/static/img/site/osaka-floors-800.webp 800w, /static/img/site/osaka-floors-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 760px">'
+                    '<img src="/static/img/site/osaka-floors-1600.jpg" srcset="/static/img/site/osaka-floors-800.jpg 800w, /static/img/site/osaka-floors-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 760px" width="1600" height="766" loading="lazy" decoding="async" alt="第一住建御堂筋本町ビル3階（下）と5階（上）を分解した図"></picture>'
+                    '<figcaption>上が5階、下が3階（間の4階は別のテナント）</figcaption></figure>',
 }
 
 
