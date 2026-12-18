@@ -232,6 +232,14 @@ def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", sc
     SITEMAP.append((path, UPDATED, priority))
 
 
+# Markdown ページに入れる図（[[FIG:キー]]）。図の中の文字に頼らず、同じ内容を本文の表にも書く
+FIGS = {
+    "hq-floors": '<figure class="hqf"><picture><source type="image/webp" srcset="/static/img/site/tokyo-hq-axo-800.webp 800w, /static/img/site/tokyo-hq-axo-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 760px">'
+                 '<img src="/static/img/site/tokyo-hq-axo-1600.jpg" srcset="/static/img/site/tokyo-hq-axo-800.jpg 800w, /static/img/site/tokyo-hq-axo-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 760px" width="1600" height="1661" alt="知日塾 東京本部（第二菊月ビル）の各階を分解したアイソメ図と建物の外観。1階 受付・面談室、2階 大教室、3〜6階 教室、7階 自習スペース・事務室"></picture>'
+                 '<figcaption>東京本部の各階（左）と建物の外観（右）</figcaption></figure>',
+}
+
+
 # ───────── ページ種別 ─────────
 def read_page(p, lang):
     t = p.read_text()
@@ -239,6 +247,8 @@ def read_page(p, lang):
     meta = json.loads(m.group(1))
     body = t[m.end():]
     meta["body"] = md.to_html(body, shift=0) if p.suffix == ".md" else body
+    for k, v in FIGS.items():  # Markdown に単独行で [[FIG:キー]] と書くと図を入れる
+        meta["body"] = meta["body"].replace(f"<p>[[FIG:{k}]]</p>", v)
     meta.setdefault("lang", lang)
     return meta
 
