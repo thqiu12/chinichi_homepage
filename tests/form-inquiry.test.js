@@ -403,3 +403,64 @@ test("ローカル fixture サーバへの POST だけを見る（本番へは�
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   }
 });
+
+const ENDPOINT = "http://127.0.0.1/mock";
+const TICKET = "http://127.0.0.1/ticket";
+function ticketUi(ticketReply) {
+  const log = { tickets: 0, posts: [] };
+  const ui = bind({
+    CHINICHI_LEAD_ENDPOINT: ENDPOINT,
+    CHINICHI_TICKET_ENDPOINT: TICKET,
+    fetch(url, options) {
+      if (url === TICKET) { log.tickets += 1; return ticketReply(log.tickets); }
+      log.posts.push(JSON.parse(options.body));
+      return Promise.resolve(log.posts.length === 1 ? jsonResponse(503, SERVER_ERROR_BODY) : jsonResponse(200, SUCCESS_BODY));
+    }
+  });
+  return { ui, log };
+}
+
+test("受付票の発行口は chinichi_OS を指す", () => {
+  const config = fs.readFileSync(path.join(__dirname, "../assets/config.js"), "utf8");
+  assert.match(config, /window\.CHINICHI_TICKET_ENDPOINT = "https:\/\/chinichi-os\.com\/api\/public\/web-lead\/ticket";/);
+});
+
+test("受付票を添えて送り、再送では新しい受付票を使う", async () => {
+  const { ui, log } = ticketUi((n) => Promise.resolve(jsonResponse(200, JSON.stringify({ t: "T" + n }))));
+  submitForm(ui.form);
+  submitForm(ui.form);
+  await waitFor(() => log.posts.length === 1 && ui.button.disabled === false);
+  assertNotDelivered(ui);
+  submitForm(ui.form);
+  await waitFor(() => ui.done.style.display === "block");
+  assert.deepEqual(log.posts.map((p) => p.ticket), ["T1", "T2"]);
+  assert.equal(log.posts[0].email, SAMPLE.email);
+});
+
+test("受付票が取れなくても問い合わせは送る", async () => {
+  const replies = [
+    () => Promise.reject(new TypeError("down")),
+    () => Promise.resolve(jsonResponse(429, "{}")),
+    () => Promise.resolve(jsonResponse(200, "<html>")),
+    () => { throw new Error("sync"); }
+  ];
+  for (const reply of replies) {
+    const { ui, log } = ticketUi(reply);
+    submitForm(ui.form);
+    await waitFor(() => log.posts.length === 1);
+    assert.equal("ticket" in log.posts[0], false);
+    assert.equal(log.posts[0].email, SAMPLE.email);
+  }
+});
+
+test("受付票の応答が返らなくても、4秒待って送る", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { ui, log } = ticketUi(() => new Promise(() => {}));
+  submitForm(ui.form);
+  await Promise.resolve();
+  assert.equal(log.posts.length, 0);
+  t.mock.timers.tick(4000);
+  for (let i = 0; i < 10 && log.posts.length === 0; i++) await Promise.resolve();
+  assert.equal(log.posts.length, 1);
+  assert.equal("ticket" in log.posts[0], false);
+});
