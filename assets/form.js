@@ -6,7 +6,10 @@
    - JSON オブジェクトなら ok / success が false ではない
    通信失敗、2xx 以外、HTML、壊れた JSON、明示的な失敗は「届いていない」。
    そのときは入力を残し、ボタンを戻して再送できる。送信中の連打は無視する。
-   応答の項目名はこのリポジトリに仕様が無い。受付URLも空のままにする。 */
+   応答の項目名はこのリポジトリに仕様が無い。受付URLも空のままにする。
+   window.CHINICHI_TICKET_ENDPOINT があれば、入力を始めた時点で使い捨ての受付票を受け取り、
+   送信時に ticket として添える（自動送信による偽の問い合わせを見分けるため）。
+   受付票が取れなくても送信は止めない。 */
 (function (root) {
   var COPY = {
     unconfiguredLead: "送信できませんでした。受付先が未設定のため、内容は届いていません。入力内容はこの画面に残しています。お手数ですが、法人窓口 ",
@@ -17,6 +20,9 @@
     rejected: "送信できませんでした。受付側が受け付けなかったため、内容は届いていません。入力内容は残しています。時間をおいて、もう一度お試しください。",
     pending: "送信しています。完了までお待ちください。"
   };
+
+  var TICKET_WAIT_MS = 4000;
+  var TICKET_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
   function isInquiryEndpointConfigured(endpoint) {
     return typeof endpoint === "string" && endpoint.trim() !== "";
@@ -124,6 +130,42 @@
       setBusy(false);
     }
 
+    var ticket = null;
+    var ticketAt = 0;
+
+    function requestTicket() {
+      if (ticket && Date.now() - ticketAt < TICKET_MAX_AGE_MS) return ticket;
+      ticketAt = Date.now();
+      var got;
+      try {
+        got = env.fetch(String(env.CHINICHI_TICKET_ENDPOINT).replace(/^\s+|\s+$/g, "")).then(function (res) {
+          return res && res.status === 200 ? res.text() : "{}";
+        }).then(function (text) {
+          var t = JSON.parse(text).t;
+          return typeof t === "string" ? t : "";
+        }).catch(function () { return ""; });
+      } catch (e) {
+        got = Promise.resolve("");
+      }
+      var timer;
+      var limit = new Promise(function (resolve) { timer = setTimeout(function () { resolve(""); }, TICKET_WAIT_MS); });
+      var current = Promise.race([got, limit]).then(function (t) {
+        clearTimeout(timer);
+        if (!t && ticket === current) ticket = null;
+        return t;
+      });
+      ticket = current;
+      return current;
+    }
+
+    function ticketEnabled() {
+      return isInquiryEndpointConfigured(env.CHINICHI_TICKET_ENDPOINT) && typeof env.fetch === "function";
+    }
+
+    form.addEventListener("focusin", function () {
+      if (ticketEnabled() && !accepted) requestTicket();
+    });
+
     form.addEventListener("submit", function (e) {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
       if (submitting) return;
@@ -160,14 +202,25 @@
         return;
       }
 
-      fetchFn(String(endpoint).replace(/^\s+|\s+$/g, ""), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(data)
-      }).then(function (res) {
+      function post() {
+        return env.fetch(String(endpoint).replace(/^\s+|\s+$/g, ""), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+      }
+
+      // 受付票は1回限り。送るたびに取り直す
+      var sent = ticketEnabled() ? requestTicket().then(function (t) {
+        ticket = null;
+        if (t) data.ticket = t;
+        return post();
+      }) : post();
+
+      sent.then(function (res) {
         var read = res && typeof res.text === "function" ? res.text() : Promise.resolve("");
         return Promise.resolve(read).then(function (text) {
           return {
