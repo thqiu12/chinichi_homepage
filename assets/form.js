@@ -1,4 +1,5 @@
-/* 法人問い合わせフォーム（全ページ共通）
+/* 問い合わせフォーム（法人：/corporate/、学生：/contact/）
+   学生用は <form data-kind="student">。送信先は window.CHINICHI_STUDENT_ENDPOINT、項目名は web-lead の統一形式。
    送信先 window.CHINICHI_LEAD_ENDPOINT が空なら送らない。
    成功と出すのは、POST の応答が次をすべて満たすときだけ。
    - HTTP ステータスが 200 以上 300 未満
@@ -18,7 +19,13 @@
     phoneHref: "tel:0362059570",
     network: "送信できませんでした。通信できなかったため、内容は届いていません。入力内容は残しています。時間をおいて、もう一度お試しください。",
     rejected: "送信できませんでした。受付側が受け付けなかったため、内容は届いていません。入力内容は残しています。時間をおいて、もう一度お試しください。",
-    pending: "送信しています。完了までお待ちください。"
+    pending: "送信しています。完了までお待ちください。",
+    unconfiguredStudent: "送信できませんでした。受付先が未設定のため、内容は届いていません。入力内容はこの画面に残しています。お手数ですが、入塾相談 ",
+    studentPhoneLabel: "080-4340-9963",
+    studentPhoneHref: "tel:08043409963",
+    needContact: "電話番号、メールアドレス、WeChat ID のうち、少なくとも1つを入力してください。",
+    refusedLead: "送信できませんでした。",
+    refusedTail: "。入力内容は残しています。"
   };
 
   var TICKET_WAIT_MS = 4000;
@@ -59,6 +66,7 @@
     env = env || root;
     var form = doc.getElementById("lead-form");
     if (!form) return null;
+    var student = form.getAttribute("data-kind") === "student";
     var done = doc.getElementById("form-done");
     var statusEl = doc.getElementById("form-status");
     if (!statusEl) {
@@ -85,6 +93,29 @@
       return el && el.value ? String(el.value).replace(/^\s+|\s+$/g, "") : "";
     }
 
+    // 全角の英数字・記号を半角にし、空白を除く
+    function half(name) {
+      var s = val(name);
+      return (s.normalize ? s.normalize("NFKC") : s).replace(/[ー−―‐–—]/g, "-").replace(/\s+/g, "");
+    }
+
+    function studentData() {
+      var agree = form.querySelector('[name="consent"]');
+      return {
+        site: "chinichi-edu",
+        lang: "ja",
+        page: (env.location && env.location.pathname) || "",
+        name: val("name"),
+        phone: half("tel"),
+        email: half("email"),
+        wechat: half("wechat"),
+        interest: val("interest"),
+        campus: val("campus"),
+        message: val("message"),
+        consent: !!(agree && agree.checked)
+      };
+    }
+
     function setBusy(busy) {
       var btn = form.querySelector('button[type="submit"]');
       if (!btn) return;
@@ -92,22 +123,24 @@
       btn.setAttribute("aria-busy", busy ? "true" : "false");
     }
 
-    function showStatus(kind) {
+    function showStatus(kind, text) {
       statusEl.hidden = false;
       statusEl.className = "form-status " + (kind === "pending" ? "is-pending" : "is-error");
       if (kind === "unconfigured") {
         if (typeof statusEl.replaceChildren === "function") statusEl.replaceChildren();
         else statusEl.textContent = "";
-        statusEl.appendChild(doc.createTextNode(COPY.unconfiguredLead));
+        statusEl.appendChild(doc.createTextNode(student ? COPY.unconfiguredStudent : COPY.unconfiguredLead));
         var link = doc.createElement("a");
-        link.setAttribute("href", COPY.phoneHref);
-        link.textContent = COPY.phoneLabel;
+        link.setAttribute("href", student ? COPY.studentPhoneHref : COPY.phoneHref);
+        link.textContent = student ? COPY.studentPhoneLabel : COPY.phoneLabel;
         statusEl.appendChild(link);
         statusEl.appendChild(doc.createTextNode(COPY.unconfiguredTail));
       } else if (kind === "network") {
         statusEl.textContent = COPY.network;
       } else if (kind === "pending") {
         statusEl.textContent = COPY.pending;
+      } else if (kind === "message") {
+        statusEl.textContent = text;
       } else {
         statusEl.textContent = COPY.rejected;
       }
@@ -173,7 +206,7 @@
       var trap = form.querySelector('[name="company_url"]');
       if (trap && trap.value) return;
 
-      var data = {
+      var data = student ? studentData() : {
         source: "website-corporate",
         page: (env.location && env.location.pathname) || "",
         company: val("company"),
@@ -185,7 +218,14 @@
         message: val("message")
       };
 
-      var endpoint = env.CHINICHI_LEAD_ENDPOINT;
+      if (student && !data.phone && !data.email && !data.wechat) {
+        showStatus("message", COPY.needContact);
+        var tel = form.querySelector('[name="tel"]');
+        if (tel && typeof tel.focus === "function") tel.focus();
+        return;
+      }
+
+      var endpoint = student ? env.CHINICHI_STUDENT_ENDPOINT : env.CHINICHI_LEAD_ENDPOINT;
       if (!isInquiryEndpointConfigured(endpoint)) {
         showStatus("unconfigured");
         return;
@@ -237,7 +277,16 @@
           return;
         }
         var verdict = interpretInquiryResponse(result.status, result.contentType, result.text);
-        if (verdict.ok) showDone();
+        if (verdict.ok) {
+          showDone();
+          return;
+        }
+        // 学生用の受付口は、直してほしい項目を日本語で返す（400／429）
+        var why = "";
+        if (student && (result.status === 400 || result.status === 429)) {
+          try { why = JSON.parse(result.text).error; } catch (e) { why = ""; }
+        }
+        if (typeof why === "string" && why) showStatus("message", COPY.refusedLead + why.replace(/。$/, "") + COPY.refusedTail);
         else showStatus("rejected");
       }).catch(function () {
         showStatus("network");

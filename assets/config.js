@@ -7,5 +7,8 @@
    2026-11-28 chinichi_OS 側の受付口が本番稼働したので設定した。 */
 window.CHINICHI_LEAD_ENDPOINT = "https://chinichi-os.com/api/public/corporate-inquiry";
 
+/* 学生向けお問い合わせフォーム（/contact/）の送信先。site=chinichi-edu として CRM の資源公海に入る。 */
+window.CHINICHI_STUDENT_ENDPOINT = "https://chinichi-os.com/api/public/web-lead";
+
 /* 使い捨ての受付票の発行口。空にすると受付票なしで送る（CRM 側では「待核实」扱いになり、担当へ自動で割り振られない）。 */
 window.CHINICHI_TICKET_ENDPOINT = "https://chinichi-os.com/api/public/web-lead/ticket";

@@ -464,3 +464,74 @@ test("受付票の応答が返らなくても、4秒待って送る", async (t) 
   assert.equal(log.posts.length, 1);
   assert.equal("ticket" in log.posts[0], false);
 });
+
+const STUDENT_ENDPOINT = "http://127.0.0.1/student";
+function studentUi(values, reply) {
+  const posts = [];
+  const doc = new Doc();
+  const form = doc.createElement("form");
+  form.id = "lead-form";
+  form.setAttribute("data-kind", "student");
+  const fields = {};
+  for (const name of ["company_url", "name", "interest", "tel", "email", "wechat", "campus", "message", "consent"]) {
+    const field = doc.createElement("input");
+    field.setAttribute("name", name);
+    field.value = values[name] || "";
+    field.checked = name === "consent";
+    form.appendChild(field);
+    fields[name] = field;
+  }
+  const button = doc.createElement("button");
+  button.setAttribute("type", "submit");
+  form.appendChild(button);
+  const status = doc.createElement("div");
+  status.id = "form-status";
+  form.appendChild(status);
+  const done = doc.createElement("div");
+  done.id = "form-done";
+  inquiry.bindInquiryForm(doc, {
+    CHINICHI_LEAD_ENDPOINT: ENDPOINT,
+    CHINICHI_STUDENT_ENDPOINT: STUDENT_ENDPOINT,
+    CHINICHI_TICKET_ENDPOINT: TICKET,
+    location: { pathname: "/contact/" },
+    fetch(url, options) {
+      if (url === TICKET) return Promise.resolve(jsonResponse(200, '{"t":"S1"}'));
+      posts.push({ url, body: JSON.parse(options.body) });
+      return Promise.resolve(reply || jsonResponse(200, SUCCESS_BODY));
+    }
+  });
+  return { form, fields, button, status, done, posts };
+}
+const STUDENT = { name: "山田 花", interest: "graduate", tel: "０９０－１２３４－５６７８", campus: "tokyo", message: "架空の相談です。" };
+
+test("学生用フォームは web-lead の統一形式で送る", async () => {
+  const ui = studentUi(STUDENT);
+  submitForm(ui.form);
+  await waitFor(() => ui.done.style.display === "block");
+  assert.deepEqual(ui.posts, [{ url: STUDENT_ENDPOINT, body: {
+    site: "chinichi-edu", lang: "ja", page: "/contact/", name: "山田 花", phone: "090-1234-5678", email: "", wechat: "",
+    interest: "graduate", campus: "tokyo", message: "架空の相談です。", consent: true, ticket: "S1"
+  } }]);
+});
+
+test("学生用フォームは連絡先が1つも無ければ送らない", () => {
+  const ui = studentUi({ ...STUDENT, tel: "" });
+  submitForm(ui.form);
+  assert.equal(ui.posts.length, 0);
+  assert.match(ui.status.textContent, /少なくとも1つ/);
+  assert.equal(ui.fields.tel.focused, true);
+});
+
+test("学生用フォームは受付側が返した直し方を表示し、入力を残す", async () => {
+  const ui = studentUi(STUDENT, jsonResponse(400, '{"ok":false,"error":"電話番号をご確認ください"}'));
+  submitForm(ui.form);
+  await waitFor(() => ui.button.disabled === false && ui.posts.length === 1);
+  assert.equal(ui.status.textContent, "送信できませんでした。電話番号をご確認ください。入力内容は残しています。");
+  assert.equal(ui.fields.name.value, STUDENT.name);
+  assert.notEqual(ui.done.style.display, "block");
+});
+
+test("学生用の送信先は chinichi_OS の web-lead を指す", () => {
+  const config = fs.readFileSync(path.join(__dirname, "../assets/config.js"), "utf8");
+  assert.match(config, /window\.CHINICHI_STUDENT_ENDPOINT = "https:\/\/chinichi-os\.com\/api\/public\/web-lead";/);
+});
