@@ -1,5 +1,9 @@
 # chinichi-edu.jp を新サイトへ切り替える手順（Xserver の DNS 設定）
 
+> **2026-12-28 更新**：@chinichi-edu.jp のメールは使っていないことを確認済み。①の MX 追加は不要です。
+> ドメインは制作会社の XServer アカウントから、知日株式会社の XServer アカウントへ「ドメイン譲渡」で移してから切り替えます（有効期限 2027-03-31。期限まで1か月以上必要）。
+> 中文：邮箱没人用，不需要先加 MX。先把域名转到知日自己的 XServer 账号，再改 DNS。
+
 新しいサイトは GitHub Pages で公開済みです（確認用：https://thqiu12.github.io/chinichi_homepage/ ）。
 Xserver の「サーバーパネル → DNSレコード設定」で、**次の順番どおりに**変更してください。
 

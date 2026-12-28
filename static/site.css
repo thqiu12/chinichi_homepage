@@ -193,3 +193,17 @@ footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-weight:700}
 @media(max-width:900px){.pcards{grid-template-columns:1fr 1fr;gap:12px}.pc-b b{font-size:15px}}
 @media(max-width:520px){.pcards{grid-template-columns:1fr}}
 .hqf{margin:18px 0}.prose .hqf img{width:100%;height:auto;margin:0;display:block;background:#fff}.hqf figcaption{font-size:13px;color:#555;margin-top:6px;text-align:center}
+
+/* 学生向けお問い合わせフォーム（/contact/） */
+.sform{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative;margin:8px 0 40px;padding:28px;background:var(--soft);border:3px solid var(--ink)}
+.sform .full,.sform fieldset{grid-column:1/-1}.sform .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sform fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sform .f{display:flex;flex-direction:column;gap:6px;min-width:0}.sform label,.sform legend{font-weight:700;font-size:15px}.sform legend{padding:0;margin-bottom:8px}
+.sform label b,.sform legend b{font-size:13px;color:var(--o-t);margin-left:4px}.sform fieldset label{font-weight:400}
+.sform input:not([type=checkbox]),.sform select,.sform textarea{width:100%;min-height:48px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #7B8496;border-radius:0;box-sizing:border-box}
+.sform :focus-visible{outline:3px solid var(--navy);outline-offset:1px}.sform small{font-size:14px;color:var(--mute)}
+.sform .agree{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}.sform .agree input{width:22px;height:22px;flex:none}
+.sform button{justify-self:start;border:0;cursor:pointer;font:inherit;font-weight:900}.sform button[disabled]{opacity:.6}
+.sform .form-status{padding:14px 16px;background:#fff;border-left:6px solid var(--navy);line-height:1.7}.sform .form-status[hidden]{display:none}.sform .form-status.is-error{border-color:#9D2208;color:#9D2208}
+.sdone{display:none;margin:8px 0 40px;padding:28px;background:var(--soft);border:3px solid var(--ink);font-weight:700}
+@media(max-width:760px){.sform{grid-template-columns:1fr;padding:20px 16px}.sform fieldset{grid-template-columns:1fr}.sform button{width:100%}}

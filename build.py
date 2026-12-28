@@ -240,6 +240,22 @@ FIGS = {
     "osaka-floors": '<figure class="hqf"><picture><source type="image/webp" srcset="/static/img/site/osaka-floors-800.webp 800w, /static/img/site/osaka-floors-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 760px">'
                     '<img src="/static/img/site/osaka-floors-1600.jpg" srcset="/static/img/site/osaka-floors-800.jpg 800w, /static/img/site/osaka-floors-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 760px" width="1600" height="766" loading="lazy" decoding="async" alt="第一住建御堂筋本町ビル3階（下）と5階（上）を分解した図"></picture>'
                     '<figcaption>上が5階、下が3階（間の4階は別のテナント）</figcaption></figure>',
+    "student-form": '''<form id="lead-form" class="sform" data-kind="student">
+<input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+<div class="f"><label for="sf-name">お名前 <b>必須</b></label><input id="sf-name" name="name" required maxlength="40" autocomplete="name"></div>
+<div class="f"><label for="sf-interest">ご相談のコース <b>必須</b></label><select id="sf-interest" name="interest" required><option value="">選択してください</option><option value="undergraduate">学部進学</option><option value="graduate">大学院進学</option><option value="eju">EJU・日本語</option><option value="art">美術</option><option value="music">音楽</option><option value="sports">スポーツ</option><option value="other">その他・まだ決めていない</option></select></div>
+<fieldset><legend>ご連絡先 <b>1つ以上</b></legend>
+<div class="f"><label for="sf-tel">電話番号</label><input id="sf-tel" name="tel" type="tel" maxlength="30" autocomplete="tel"></div>
+<div class="f"><label for="sf-email">メールアドレス</label><input id="sf-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+<div class="f"><label for="sf-wechat">WeChat ID</label><input id="sf-wechat" name="wechat" maxlength="40" autocomplete="off" autocapitalize="none"></div></fieldset>
+<div class="f"><label for="sf-campus">ご希望の校舎</label><select id="sf-campus" name="campus"><option value="">未定</option><option value="tokyo">東京</option><option value="osaka">大阪</option><option value="kyoto">京都（美術のみ）</option><option value="online">オンライン</option></select></div>
+<div class="f full"><label for="sf-message">ご相談内容 <b>必須</b></label><textarea id="sf-message" name="message" rows="5" required maxlength="1000" aria-describedby="sf-hint"></textarea><small id="sf-hint">目指している大学・大学院や専攻、いまの日本語のレベル、来日の時期などをお書きください。</small></div>
+<label class="agree full"><input type="checkbox" name="consent" required><span><a href="/privacy/">プライバシーポリシー</a>に同意します</span></label>
+<button type="submit" class="btn full">送信する</button>
+<div class="form-status full" id="form-status" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></div>
+</form>
+<div class="form-done sdone" id="form-done" role="status" aria-live="polite" aria-hidden="true" tabindex="-1">送信ありがとうございました。内容を確認のうえ、担当者よりご連絡いたします。</div>
+<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>''',
 }
 
 
