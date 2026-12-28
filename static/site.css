@@ -207,3 +207,4 @@ footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-weight:700}
 .sform .form-status{padding:14px 16px;background:#fff;border-left:6px solid var(--navy);line-height:1.7}.sform .form-status[hidden]{display:none}.sform .form-status.is-error{border-color:#9D2208;color:#9D2208}
 .sdone{display:none;margin:8px 0 40px;padding:28px;background:var(--soft);border:3px solid var(--ink);font-weight:700}
 @media(max-width:760px){.sform{grid-template-columns:1fr;padding:20px 16px}.sform fieldset{grid-template-columns:1fr}.sform button{width:100%}}
+.sform button{text-align:center;justify-content:center}.sdone~table td:nth-child(2),.sdone~table th:nth-child(2){white-space:nowrap}
