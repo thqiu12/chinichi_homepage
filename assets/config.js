@@ -1,6 +1,6 @@
 /* サイト共通設定
    法人問い合わせフォームの送信先（chinichi_OS の公開受付口）。
-   POST /api/public/corporate-inquiry（JSON）。受け付けたリードは CRM の資源公海に入る。
+   POST /api/public/corporate-inquiry（JSON）。受け付けた内容は法人窓口へメールで届く（学生の問い合わせとは別に扱う）。
    空にすると送信せず、画面には「届いていない」と出す（成功とは表示しない）。
    成功と表示するのは、このURLへの POST が HTTP 2xx で、
    本文が空または JSON、かつ ok / success が false でないときだけ。

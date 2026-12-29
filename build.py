@@ -52,12 +52,12 @@ SECTION_TAG = [("/courses/", "COURSE"), ("/results/", "RESULTS"), ("/teachers/",
 ORG = {"@context": "https://schema.org", "@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "知日株式会社",
        "alternateName": ["知日塾", "知日教育グループ", "CHINICHI Inc.", "知日美術 CHIART", "知日音楽 CHIMUSIC", "元気体育"],
        "url": BASE + "/", "logo": BASE + "/assets/img/logo.png", "foundingDate": "2013", "telephone": "+81-3-6205-9570",
-       "address": {"@type": "PostalAddress", "streetAddress": "高田馬場1-34-6", "addressLocality": "新宿区", "addressRegion": "東京都", "addressCountry": "JP"},
+       "address": {"@type": "PostalAddress", "streetAddress": "高田馬場2-16-3 第二菊月ビル", "addressLocality": "新宿区", "addressRegion": "東京都", "addressCountry": "JP"},
        "sameAs": ["https://www.chinichi.com/"]}
 
 
 # ───────── 共通の外枠 ─────────
-def head(lang, title, desc, path, extra="", corp=False, biz=False):
+def head(lang, title, desc, path, extra="", corp=False, biz=False, big=False):
     cta, cta_href = ("お問い合わせ →", "#contact") if biz else (L[lang]["cta"], L[lang]["cta_href"])
     full = title if "知日" in title else f"{title}｜知日塾"
     links = "".join(f'<a href="{u}"{" class=on aria-current=page" if u != "/zh/" and path.startswith(u) or u == path else ""}>{t}</a>' for u, t in NAV[lang])
@@ -77,7 +77,7 @@ def head(lang, title, desc, path, extra="", corp=False, biz=False):
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}/assets/img/og.jpg">
 <link rel="icon" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}{'<link rel="stylesheet" href="/static/biz.css?v=' + UPDATED + '">' if biz else ''}
+{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}{'<link rel="stylesheet" href="/static/biz.css?v=' + UPDATED + '">' if biz or big else ''}
 <script src="/static/site.js?v={UPDATED}" defer></script>
 {extra}
 </head>
@@ -112,7 +112,7 @@ def foot(lang, biz=False):
     return f"""{cta}
 <footer><div class="w">
 <div><img src="/assets/img/logo.png" alt="知日塾" width="88" height="34">
-<p>知日株式会社<br>〒169-0075 東京都新宿区高田馬場1-34-6<br>TEL {TEL_CORP}（{'法人窓口' if lang == 'ja' else '公司'}）<br>{'入塾相談' if lang == 'ja' else '升学咨询'} {TEL_JP}</p></div>
+<p>知日株式会社<br>〒169-0075 東京都新宿区高田馬場2-16-3 第二菊月ビル<br>TEL {TEL_CORP}（{'法人窓口' if lang == 'ja' else '公司'}）<br>{'入塾相談' if lang == 'ja' else '升学咨询'} {TEL_JP}</p></div>
 {c}
 <div class="copy"><span>© 2013–{date.today().year} 知日株式会社 CHINICHI Inc.</span><a href="https://www.chinichi.com/">{'中国語サイト' if lang == 'ja' else '中文官网'} www.chinichi.com</a></div>
 </div></footer>
@@ -228,10 +228,10 @@ def ja_fix(text):
     return re.sub(r"(\d)((?:\s|<[^>]+>)*)枚", r"\1\2件", text)
 
 
-def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False):
+def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False, big=False):
     if lang == "ja":
         body, title, desc, extra = ja_fix(body), ja_fix(title), ja_fix(desc), ja_fix(extra)
-    write(path, head(lang, title, desc, path, extra, corp, biz) + f'<main id="main"{" class=bz" if biz else ""}>{body}</main>{scripts}' + foot(lang, biz))
+    write(path, head(lang, title, desc, path, extra, corp, biz, big) + f'<main id="main"{" class=bz" if biz or big else ""}>{body}</main>{scripts}' + foot(lang, biz))
     SITEMAP.append((path, UPDATED, priority))
 
 
@@ -291,8 +291,6 @@ def render_page(p, latest):
     PAGES.append(p)
 
 
-STUDENT_FIX = [('href="/corporate/#contact"', 'href="/contact/"'), ("提携・送り出しを相談する", "入塾について相談する"),
-               ("ACGについて相談する", "ACG コースについて相談する")]
 JA_FIX = [("校内考", "個別試験")]  # 中国語由来の言い方を日本語に
 
 
@@ -304,39 +302,20 @@ def frag(name):
     return f
 
 
-def frag_body(f, ids=None, student=False):
+def frag_body(f, ids=None):
     out = []
     for sid in ids or f["order"]:
         s = f["sections"].get(sid, "")
         if 'class="cta-band' in s[:80]:
             continue
-        if student:
-            for a, b in STUDENT_FIX:
-                s = s.replace(a, b)
         out.append(s)
     return '<div class="corp">' + "".join(out) + "</div>"
 
 
-FRAG_PAGES = [  # (片段, 路径, 标题, 描述, 学生向け)
-    ("corp-bunri", "/courses/undergraduate/", "学部（文系・理系）進学コース", "知日塾・知日理工の学部進学コース：EJU 対策から個別試験の小論文・面接まで。国公立・早慶上理・MARCH・関関同立への合格実績。", True),
-    ("corp-art", "/courses/art/", "知日美術 CHIART｜美術・芸術系大学への進学", "知日美術（CHIART）：美術・芸術系大学・大学院への進学指導。ポートフォリオ、実技、研究計画書。主な美大別の合格数。", True),
-    ("corp-acg", "/courses/acg/", "ACG 学部（アニメ・漫画・ゲーム）｜知日美術", "知日美術 ACG 学部：アニメ・漫画・ゲーム・イラスト・キャラクターデザインの進学と作品づくり。", True),
-    ("corp-sports", "/courses/sports/", "元気体育 GENKI SPORTS｜スポーツ系の進学", "元気体育（GENKI SPORTS）：スポーツ系の大学・大学院への進学、競技と進路の両立、日中のスポーツ交流。", True),
-    ("corp-results", "/results/", "合格実績", "知日塾の合格実績：知日美術の美大別合格数、文理の合格実績と合格体験記。", True),
-]
 CORP_SCRIPTS = '<script src="/assets/reveal.js" defer></script>'
 
 
 def render_frags():
-    for name, path, title, desc, student in FRAG_PAGES:
-        f = frag(name)
-        items = [("/courses/", "コース"), (None, title)] if path.startswith("/courses/") else [(None, title)]
-        cta = f.get("cta")
-        if cta and student:
-            cta = ["入塾について相談する", "/contact/"] if "提携" in cta[0] or "送り出し" in cta[0] else [cta[0], cta[1].replace("/corporate/#contact", "/contact/")]
-        photo = f"/assets/img/photos/{f['photo']}.jpg" if f.get("photo") else None
-        body = pagehead("ja", path, items, f["h1"] or esc(title), f.get("lead", ""), img=photo, cta=cta) + frag_body(f, student=student)
-        emit("ja", path, title, desc, body, ld(bc("ja", items)), corp=True, scripts=CORP_SCRIPTS)
     # 知日について
     f = frag("corp-index")
     items = [(None, "知日について")]
@@ -396,26 +375,51 @@ def biz_hq(rooms=False):
             + (f'<div class="bhqp">{ph}</div>' if rooms else "") + "</section>")
 
 
+def big_hero(items, h1, lead, pic, act, tall=False):
+    return (f'<section class="bhero{" tall" if tall else ""}">{pic}'
+            f'<div class="w">{crumb("ja", items)}<h1>{h1}</h1><p class="lead">{esc(lead)}</p><div class="bact">{act}</div></div></section>')
+
+
+def site_img(name, alt):
+    img = f"/static/img/site/{name}"
+    return (f'<img src="{img}-1600.jpg" srcset="{img}-800.jpg 800w, {img}-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 44vw" '
+            f'alt="{esc(alt)}" fetchpriority="high" loading="eager">')
+
+
+def big_faq(faq):
+    if not faq:
+        return "", []
+    html = ('<section class="bfaq"><div class="w"><h2>よくあるご質問</h2><div>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq) + "</div></div></section>")
+    return html, [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+
+
 def render_biz():
     for p in sorted((SRC / "biz").glob("*.html")):
         g = read_page(p, "ja")
-        path, h1 = g["path"], g["h1"]
+        path = g["path"]
         items = [("/corporate/", "法人の方へ"), (None, g["crumb"])] if g.get("crumb") else [(None, "法人の方へ")]
-        img = f"/static/img/site/{g['photo']}"
         hq = g["photo"] == "group-hq"  # 建物の縦長写真は7階すべてが入る見せ方にする
-        pic = HQ_IMG[:-1] + ' fetchpriority="high" loading="eager">' if hq else (
-            f'<img src="{img}-1600.jpg" srcset="{img}-800.jpg 800w, {img}-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 44vw" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">')
-        hero = (f'<section class="bhero{" tall" if hq else ""}">{pic}'
-                f'<div class="w">{crumb("ja", items)}<h1>{h1}</h1><p class="lead">{esc(g["lead"])}</p>'
-                f'<div class="bact"><a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a><a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a></div></div></section>')
-        faq = g.get("faq", [])
-        faq_html = ('<section class="bfaq"><div class="w"><h2>よくあるご質問</h2><div>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq) + "</div></div></section>") if faq else ""
-        body = hero + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[FORM]]", biz_form(path, g.get("topic")))
-        lds = [ORG, bc("ja", items)]
-        if faq:
-            lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
-        emit("ja", path, g["title"], g["description"], body, ld(*lds), priority=g.get("priority", "0.8"), biz=True,
+        pic = HQ_IMG[:-1] + ' fetchpriority="high" loading="eager">' if hq else site_img(g["photo"], g["alt"])
+        act = (f'<a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a>'
+               f'<a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a>')
+        faq_html, faq_ld = big_faq(g.get("faq"))
+        body = big_hero(items, g["h1"], g["lead"], pic, act, hq) + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[FORM]]", biz_form(path, g.get("topic")))
+        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True,
              scripts='<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>')
+
+
+def render_stu():
+    """学生向けの大きな写真のページ（src/stu/*.html）。見た目は法人向けと同じ static/biz.css。"""
+    for p in sorted((SRC / "stu").glob("*.html")):
+        g = read_page(p, "ja")
+        path = g["path"]
+        items = ([("/courses/", "コース")] if path.startswith("/courses/") else []) + ([tuple(g["parent"])] if g.get("parent") else []) + [(None, g.get("crumb", "合格実績"))]
+        pic = site_img(g["photo"], g["alt"]) if g.get("photo") else f'<img src="{g["img"]}" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">'
+        act = (f'<a class="btn" href="/contact/">入塾について相談する →</a>'
+               f'<a class="tel" href="tel:08043409963">{TEL_JP}<small>入塾相談（日本語・中国語）</small></a>')
+        faq_html, faq_ld = big_faq(g.get("faq"))
+        body = big_hero(items, g["h1"], g["lead"], pic, act) + g["body"].replace("[[FAQ]]", faq_html)
+        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), big=True)
 
 
 def render_teachers():
@@ -431,7 +435,7 @@ def render_teachers():
             f'<div class="b"><b>{esc(t["name"])}</b><span class="sc">{esc(t["school"])}</span><ul>{"".join(f"<li>{esc(x)}</li>" for x in t["lines"])}</ul></div></article>' for t in g)
         blocks.append(f'<div class="tdept rv"><h2>{d}</h2><span>{len(g)}</span></div><div class="tgrid">{cards}</div>')
     items = [(None, "講師紹介")]
-    body = pagehead("ja", "/teachers/", items, "講師紹介", "常勤講師が中心。志望する専攻と同じ分野を修めた講師が担当します。") + f'<div class="w content">{"".join(blocks)}</div>'
+    body = pagehead("ja", "/teachers/", items, "講師紹介", "志望する専攻と同じ分野を修めた講師が担当します。") + f'<div class="w content">{"".join(blocks)}</div>'
     emit("ja", "/teachers/", "講師紹介", "知日塾の講師紹介：文理学部・大学院（文系・理系）・美術・音楽・日本語の講師。出身大学と担当科目。", body, ld(bc("ja", items)))
 
 
@@ -449,7 +453,7 @@ def render_news(extra=()):
              (f'<a href="{posts[i + 1]["path"]}">{esc(posts[i + 1]["title"])} →</a>' if i + 1 < len(posts) else "") + "</div>"
         body = pagehead("ja", "/news/", items, esc(x["title"]), "", meta, img=False) + \
             f'<div class="w content"><div class="layout"><article class="prose">{x["html"]}{pn}</article>{SIDE["ja"]}</div></div>'
-        art = {"@context": "https://schema.org", "@type": "Article", "headline": x["title"], "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + x["path"]}
+        art = {"@context": "https://schema.org", "@type": "Article", "headline": x["title"], "author": {"@id": BASE + "/#org"}, "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + x["path"]}
         if x["date"]:
             art["datePublished"] = x["date"]
         desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x["html"]))[:100]
@@ -682,6 +686,7 @@ def main():
     render_site_posts(jp_posts)
     render_frags()
     render_biz()
+    render_stu()
     render_teachers()
     n = render_redirects(posts)
     urls = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>" for p, d, pr in SITEMAP)
