@@ -82,3 +82,25 @@
 .bco th{width:6.2em;font-size:15px}.bco td{font-size:15.5px}
 .bct{margin-top:84px;padding:68px 0 76px}.bform{grid-template-columns:minmax(0,1fr)}
 }
+/* 学生向けの大きな写真のページ（src/stu） */
+.bfacts li:nth-child(n) b small{white-space:nowrap}
+.bvo{padding-top:112px}.bvo ul{list-style:none;margin:44px 0 0;padding:0}
+.bvo li{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1.5fr);gap:8px 36px;align-items:baseline;border-top:1px solid #C9CFDB;padding:28px 0}.bvo li:last-child{border-bottom:1px solid #C9CFDB}
+.bvo li p{margin:0;font-size:14.5px;font-weight:700;color:#8A3B22}.bvo h3{font-size:clamp(19px,1.9vw,25px);line-height:1.5;letter-spacing:0}.bvo li span{font-size:16px;line-height:1.9;color:#2B3240}
+.bgap{margin-top:104px}.bflow li b small{font:900 18px/1 var(--zh);margin-left:4px}
+.bres+.bflow{margin-top:104px}.bvo+.bres,.bvo+.bfaq{padding-top:112px}
+.bz>section:last-child{padding-bottom:112px}
+.bsub{margin:22px 0 0;font-size:17px;line-height:1.9;color:#DCE4F5}
+.bwide{margin-top:44px}.bwide th,.bwide td{text-align:left;vertical-align:baseline;border-top:1px solid rgba(255,255,255,.28);padding:18px 24px 18px 0;font-size:17px;line-height:1.85}
+.bwide thead th{border-top:0;padding-bottom:10px;font-size:14px;font-weight:700;color:#C9D5EE}.bwide tbody th{width:15em;font-weight:800}
+.bwide td:last-child,.bwide thead th:last-child{text-align:right;padding-right:0}.bwide td:last-child{font:800 32px/1.1 var(--num);color:var(--y)}
+.btxt td{text-align:left;font:500 16px/1.9 var(--zh);color:var(--ink)}.btxt th{width:5.5em;vertical-align:top;line-height:1.7}
+.blinks{display:flex;flex-wrap:wrap;gap:0 32px;margin:14px 0 0}
+.bgp.b3{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:48px}.bgp.b3 img{aspect-ratio:16/9}
+@media(max-width:900px){
+.bvo{padding-top:76px}.bvo ul{margin-top:28px}.bvo li{grid-template-columns:minmax(0,1fr);gap:4px;padding:22px 0}.bvo li span{margin-top:6px}
+.bgap,.bres+.bflow{margin-top:76px}.bz>section:last-child{padding-bottom:76px}.bvo+.bres,.bvo+.bfaq{padding-top:76px}
+.bflow li:has(b small){grid-template-columns:92px 1fr}.bflow li b:has(small){font-size:34px}
+.bwide thead{display:none}.bwide tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;border-top:1px solid rgba(255,255,255,.28);padding:16px 0}.bwide :is(th,td){border:0!important;padding:0!important}.bwide tbody th{width:auto;grid-column:1}.bwide td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15.5px;color:#DCE4F5}.bwide td:last-child{grid-column:2;grid-row:1;font-size:27px}
+.bgp.b3{grid-template-columns:1fr;row-gap:36px}
+}
