@@ -104,3 +104,26 @@
 .bwide thead{display:none}.bwide tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;border-top:1px solid rgba(255,255,255,.28);padding:16px 0}.bwide :is(th,td){border:0!important;padding:0!important}.bwide tbody th{width:auto;grid-column:1}.bwide td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:15.5px;color:#DCE4F5}.bwide td:last-child{grid-column:2;grid-row:1;font-size:27px}
 .bgp.b3{grid-template-columns:1fr;row-gap:36px}
 }
+/* 知日について（src/stu/about.html） */
+.bact .btn.sub{background:transparent;border:2px solid #fff;padding:14px 24px}
+.bphi{padding:120px 0}.bphi .w{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;align-items:end}.bphi h2{font-size:clamp(38px,6vw,84px);line-height:1.2}.bphi p{margin:0;font-size:17.5px;line-height:2.05}
+.brep{background:#E9E9ED;display:grid;grid-template-columns:46% 1fr;align-items:center}.brep>img{width:100%;height:100%;min-height:760px;object-fit:cover;object-position:50% 12%}
+.brept{padding:84px max(20px,calc((100vw - 1200px)/2)) 84px 72px}.brept h2{font-size:clamp(28px,3.3vw,44px)}.brept p{margin:22px 0 0;font-size:16.5px;line-height:2;max-width:35em}.brept h2+p{margin-top:32px}
+.brept .nm{font-size:15px;font-weight:700;margin-top:34px}.brept .nm b{font-size:26px;font-weight:900;margin-left:10px}.brept .nm small{font-size:13px;margin-left:12px;color:#4B5563;letter-spacing:.06em}
+.brept ul{list-style:none;margin:18px 0 0;padding:0;font-size:14.5px;line-height:1.7;color:#3C4454}.brept li{border-top:1px solid #C6C8D0;padding:9px 0}.brept li:last-child{border-bottom:1px solid #C6C8D0}
+.bhis{padding-top:112px}.bhisp{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:44px}.bhisp figure{margin:0;position:relative}.bhisp img{width:100%;height:clamp(280px,34vw,520px);object-fit:cover}
+.bhisp figcaption{position:absolute;left:0;bottom:0;background:rgba(7,26,63,.88);color:#fff;font-weight:700;font-size:14px;padding:7px 14px}
+.bhis ol{list-style:none;margin:56px 0 0;padding:0;columns:2;column-gap:64px}.bhis li{break-inside:avoid;display:grid;grid-template-columns:104px 1fr;align-items:baseline;border-top:1px solid #C9CFDB;padding:18px 0}
+.bhis li b{font:800 38px/1 var(--num);color:var(--navy)}.bhis li p{margin:0;font-size:16px;line-height:1.85}.bhis .nx b{color:#C2410C}
+.bcit dl{margin:52px 0 0}.bcit dl>div{display:grid;grid-template-columns:5em 1fr;align-items:baseline;border-top:1px solid rgba(255,255,255,.28);padding:26px 0}.bcit dl>div:last-child{border-bottom:1px solid rgba(255,255,255,.28)}
+.bcit dt{font-weight:800;font-size:17px;color:var(--y)}.bcit dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 36px;font-weight:900;font-size:clamp(30px,4.4vw,60px);line-height:1.35}.bcit dd a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:9px;text-decoration-color:var(--o)}.bcit .blink{color:#fff}
+@media(max-width:900px){
+.bact .btn.sub{padding:14px}.bphi{padding:76px 0}.bphi .w{grid-template-columns:minmax(0,1fr);gap:26px}.bphi h2{font-size:clamp(34px,10vw,56px)}.bphi p{font-size:16px}
+.brep{grid-template-columns:minmax(0,1fr)}.brep>img{min-height:0;height:auto;aspect-ratio:1/1}.brept{padding:40px 20px 64px}.brept p{font-size:16px}
+.bhis{padding-top:76px}.bhisp{grid-template-columns:minmax(0,1fr);margin-top:30px}.bhisp img{height:auto;aspect-ratio:3/2}.bhis ol{columns:1;margin-top:34px}.bhis li{grid-template-columns:84px 1fr}.bhis li b{font-size:32px}
+.bcit dl{margin-top:34px}.bcit dl>div{grid-template-columns:3.4em 1fr;padding:20px 0}.bcit dd{gap:2px 22px}
+}
+.bgro{padding-top:112px}.bgro table{margin-top:44px;table-layout:fixed}.bgro th,.bgro td{border-top:1px solid #C9CFDB;padding:20px 0;text-align:right}.bgro th:first-child{text-align:left;font-size:18px;font-weight:800}
+.bgro thead th{border:0;padding:0 0 12px;font-size:15px;color:#4B5563}.bgro tbody tr:last-child>*{border-bottom:1px solid #C9CFDB}.bgro td{font:800 32px/1.1 var(--num);color:#5A6680}.bgro td:last-child{font-size:46px;color:var(--navy)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){.bgro{padding-top:76px}.bgro table{margin-top:28px}.bgro th:first-child{font-size:14px;width:26%}.bgro thead th{font-size:12.5px}.bgro td{font-size:19px}.bgro td:last-child{font-size:25px}}
