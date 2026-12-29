@@ -38,16 +38,8 @@ tests/                 フォーム送信のテスト（node --test tests/form-i
 
 ## 独自ドメイン（chinichi-edu.jp）への切り替え
 
-**2026-12-28：@chinichi-edu.jp のメールは未使用と確認済みのため、下記の MX 追加（手順1）は不要。先にドメインを知日株式会社の XServer アカウントへ譲渡してもらう。**
-
-**注意：現在 chinichi-edu.jp には MX レコードがなく、メールはドメインの A レコード（Xserver）宛てに届いています。
-A レコードを GitHub に向ける前に、必ず MX レコードを追加してください。追加しないと @chinichi-edu.jp のメールが届かなくなります。**
-
-1. Xserver の DNS 設定で、まず MX を追加：`chinichi-edu.jp  MX  10  sv13019.xserver.jp`（Xserver のメールサーバー名は管理画面で確認）
-2. A レコードを GitHub Pages に変更（4本）：`185.199.108.153` / `185.199.109.153` / `185.199.110.153` / `185.199.111.153`
-3. `www` は CNAME `thqiu12.github.io.`
-4. このリポジトリで `static/CNAME`（中身 `chinichi-edu.jp`）を追加し、リポジトリ変数 `SITE_PREFIX` を空文字に設定、Pages の Custom domain に `chinichi-edu.jp` を入れて HTTPS を有効化
-5. Google Search Console（TXT の確認コードは残っています）でサイトマップ `https://chinichi-edu.jp/sitemap.xml` を送信
+制作会社には DNS レコードの変更だけを依頼します。依頼内容と当日の手順は `docs/DNS切り替え手順.md`。
+切り替えのスイッチはリポジトリ変数 `CUSTOM_DOMAIN`（値 `chinichi-edu.jp`）です。未設定の間は確認用URL・noindex で公開します。
 
 ## 未確定・要確認
 
