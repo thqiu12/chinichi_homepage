@@ -42,8 +42,8 @@ L = {
            "menu": "打开菜单", "updated": "更新"},
 }
 PAGE_IMG = {"/courses/": "class-lecture", "/courses/graduate/": "tutoring", "/courses/music/": "music-studio", "/courses/eju/": "teacher-board",
-            "/courses/sgu/": "class-lecture", "/access/": "takadanobaba", "/recruit/": "storefront", "/contact/": "lounge-blue",
-            "/zh/access/": "takadanobaba", "/about/": "storefront", "/teachers/": "class-lecture"}
+            "/courses/sgu/": "class-lecture", "/access/": "takadanobaba", "/recruit/": "tokyo-env-5", "/contact/": "lounge-blue",
+            "/zh/access/": "takadanobaba", "/about/": "group-hq", "/teachers/": "class-lecture"}
 PAGE_COLOR = {"/courses/graduate/": "#C8643B", "/courses/art/": "#12A6CF", "/courses/acg/": "#12A6CF", "/courses/music/": "#15171C",
               "/courses/sports/": "#2FA4E7"}
 SECTION_TAG = [("/courses/", "COURSE"), ("/results/", "RESULTS"), ("/teachers/", "TEACHERS"), ("/access/", "ACCESS"), ("/zh/access/", "CAMPUS"), ("/zh/news/", "NEWS"),
@@ -51,17 +51,18 @@ SECTION_TAG = [("/courses/", "COURSE"), ("/results/", "RESULTS"), ("/teachers/",
                ("/privacy/", "PRIVACY")]
 ORG = {"@context": "https://schema.org", "@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "知日株式会社",
        "alternateName": ["知日塾", "知日教育グループ", "CHINICHI Inc.", "知日美術 CHIART", "知日音楽 CHIMUSIC", "元気体育"],
-       "url": BASE + "/", "logo": BASE + "/assets/img/logo.png", "foundingDate": "2013-12", "telephone": "+81-3-6205-9570",
+       "url": BASE + "/", "logo": BASE + "/assets/img/logo.png", "foundingDate": "2013", "telephone": "+81-3-6205-9570",
        "address": {"@type": "PostalAddress", "streetAddress": "高田馬場1-34-6", "addressLocality": "新宿区", "addressRegion": "東京都", "addressCountry": "JP"},
        "sameAs": ["https://www.chinichi.com/"]}
 
 
 # ───────── 共通の外枠 ─────────
-def head(lang, title, desc, path, extra="", corp=False):
+def head(lang, title, desc, path, extra="", corp=False, biz=False):
+    cta, cta_href = ("お問い合わせ →", "#contact") if biz else (L[lang]["cta"], L[lang]["cta_href"])
     full = title if "知日" in title else f"{title}｜知日塾"
     links = "".join(f'<a href="{u}"{" class=on aria-current=page" if u != "/zh/" and path.startswith(u) or u == path else ""}>{t}</a>' for u, t in NAV[lang])
     lu, lt = L[lang]["lang"]
-    big = "".join(f'<a href="{u}">{t}</a>' for u, t in NAV[lang]) + f'<a href="{L[lang]["cta_href"]}">{L[lang]["cta"]}</a><a href="{lu}">{lt}</a>'
+    big = "".join(f'<a href="{u}">{t}</a>' for u, t in NAV[lang]) + f'<a href="{cta_href}">{cta}</a><a href="{lu}">{lt}</a>'
     fonts = ""  # 日本語は端末のフォント（ヒラギノ・游ゴシック・メイリオ・Noto Sans CJK）を使う。Web フォントはスマホで表示が遅くなるため使わない
     robots = '<meta name="robots" content="noindex">' if NOINDEX else ""
     alt = (f'<link rel="alternate" hreflang="ja" href="{BASE}/"><link rel="alternate" hreflang="zh-CN" href="{BASE}/zh/">' if path in ("/", "/zh/") else "")
@@ -76,18 +77,18 @@ def head(lang, title, desc, path, extra="", corp=False):
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}/assets/img/og.jpg">
 <link rel="icon" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}
+{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}{'<link rel="stylesheet" href="/static/biz.css?v=' + UPDATED + '">' if biz else ''}
 <script src="/static/site.js?v={UPDATED}" defer></script>
 {extra}
 </head>
 <body>
 <a class="skip" href="#main">{L[lang]['skip']}</a>
-<header class="g"><a class="lg" href="{'/' if lang == 'ja' else '/zh/'}"><img src="/assets/img/logo.png" alt="知日塾 CHINICHI" width="88" height="34" loading="eager"></a><nav aria-label="メイン">{links}<a class="lang" href="{lu}" hreflang="{'zh' if lang == 'ja' else 'ja'}">{lt}</a><a class="c" href="{L[lang]['cta_href']}">{L[lang]['cta']}</a><button class="mbtn" type="button" aria-label="{L[lang]['menu']}" aria-expanded="false"><i></i><i></i></button></nav></header>
+<header class="g"><a class="lg" href="{'/' if lang == 'ja' else '/zh/'}"><img src="/assets/img/logo.png" alt="知日塾 CHINICHI" width="88" height="34" loading="eager"></a><nav aria-label="メイン">{links}<a class="lang" href="{lu}" hreflang="{'zh' if lang == 'ja' else 'ja'}">{lt}</a><a class="c" href="{cta_href}">{cta}</a><button class="mbtn" type="button" aria-label="{L[lang]['menu']}" aria-expanded="false"><i></i><i></i></button></nav></header>
 <div class="ov" aria-label="menu"><div>{big}</div><p>{'入塾相談' if lang == 'ja' else '在日咨询'} {TEL_JP} · {'法人' if lang == 'ja' else '国内'} {TEL_CORP if lang == 'ja' else TEL_CN}</p></div>
 """
 
 
-def foot(lang):
+def foot(lang, biz=False):
     if lang == "zh":
         cta = (f'<section class="cta" id="cta"><div class="w"><h2>说出你的<br>目标学校。</h2><p>在日本的同学：{TEL_JP}（中文、日语都可以）· 国内：{TEL_CN} · 公众号 @知日塾日本留学</p>'
                f'<a class="b" href="tel:08043409963">电话咨询 →</a></div></section>')
@@ -106,6 +107,8 @@ def foot(lang):
                 ("法人の方へ", [("/corporate/", "法人トップ"), ("/corporate/university/", "大学提携・送り出し"), ("/corporate/recruit/", "人材紹介・採用支援"),
                              ("/corporate/training/", "法人研修・語学"), ("/privacy/", "プライバシーポリシー")])]
     c = "".join(f"<div><p class=\"fh\">{h}</p><ul>{''.join(f'<li><a href=\"{u}\">{t}</a></li>' for u, t in items)}</ul></div>" for h, items in cols)
+    if biz:  # 法人向けページは最後が問い合わせフォームなので、学生向けの相談の帯は出さない
+        cta = ""
     return f"""{cta}
 <footer><div class="w">
 <div><img src="/assets/img/logo.png" alt="知日塾" width="88" height="34">
@@ -225,10 +228,10 @@ def ja_fix(text):
     return re.sub(r"(\d)((?:\s|<[^>]+>)*)枚", r"\1\2件", text)
 
 
-def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts=""):
+def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False):
     if lang == "ja":
         body, title, desc, extra = ja_fix(body), ja_fix(title), ja_fix(desc), ja_fix(extra)
-    write(path, head(lang, title, desc, path, extra, corp) + f'<main id="main">{body}</main>{scripts}' + foot(lang))
+    write(path, head(lang, title, desc, path, extra, corp, biz) + f'<main id="main"{" class=bz" if biz else ""}>{body}</main>{scripts}' + foot(lang, biz))
     SITEMAP.append((path, UPDATED, priority))
 
 
@@ -320,9 +323,6 @@ FRAG_PAGES = [  # (片段, 路径, 标题, 描述, 学生向け)
     ("corp-acg", "/courses/acg/", "ACG 学部（アニメ・漫画・ゲーム）｜知日美術", "知日美術 ACG 学部：アニメ・漫画・ゲーム・イラスト・キャラクターデザインの進学と作品づくり。", True),
     ("corp-sports", "/courses/sports/", "元気体育 GENKI SPORTS｜スポーツ系の進学", "元気体育（GENKI SPORTS）：スポーツ系の大学・大学院への進学、競技と進路の両立、日中のスポーツ交流。", True),
     ("corp-results", "/results/", "合格実績", "知日塾の合格実績：知日美術の美大別合格数、文理の合格実績と合格体験記。", True),
-    ("corp-university", "/corporate/university/", "大学提携・留学生送り出し", "知日株式会社の大学提携：中国での募集・選抜から日本語・専門教育、出願指導、入学後の定着まで一貫支援。", False),
-    ("corp-recruit", "/corporate/recruit/", "人材紹介・採用支援", "知日株式会社の人材紹介：育成段階から把握した中国人材を日本企業へ。入社後の定着まで支援。", False),
-    ("corp-training", "/corporate/training/", "法人研修・語学", "知日株式会社の法人研修：ビジネス中国語と異文化対応力の研修を、対面・オンラインで。", False),
 ]
 CORP_SCRIPTS = '<script src="/assets/reveal.js" defer></script>'
 
@@ -330,25 +330,15 @@ CORP_SCRIPTS = '<script src="/assets/reveal.js" defer></script>'
 def render_frags():
     for name, path, title, desc, student in FRAG_PAGES:
         f = frag(name)
-        items = [("/courses/", "コース"), (None, title)] if path.startswith("/courses/") else (
-            [("/corporate/", "法人の方へ"), (None, title)] if path.startswith("/corporate/") else [(None, title)])
+        items = [("/courses/", "コース"), (None, title)] if path.startswith("/courses/") else [(None, title)]
         cta = f.get("cta")
         if cta and student:
             cta = ["入塾について相談する", "/contact/"] if "提携" in cta[0] or "送り出し" in cta[0] else [cta[0], cta[1].replace("/corporate/#contact", "/contact/")]
         photo = f"/assets/img/photos/{f['photo']}.jpg" if f.get("photo") else None
         body = pagehead("ja", path, items, f["h1"] or esc(title), f.get("lead", ""), img=photo, cta=cta) + frag_body(f, student=student)
         emit("ja", path, title, desc, body, ld(bc("ja", items)), corp=True, scripts=CORP_SCRIPTS)
-    # 法人トップ・知日について
+    # 知日について
     f = frag("corp-index")
-    top = f["sections"]["top"]
-    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", top, re.S).group(1).strip()
-    lead = re.sub(r"<[^>]+>", "", (re.search(r"</h1>\s*<p[^>]*>(.*?)</p>", top, re.S) or [None, ""])[1]).strip()
-    items = [(None, "法人の方へ")]
-    body = pagehead("ja", "/corporate/", items, h1, lead, img="/assets/img/photos/nyugakushiki.jpg", cta=["お問い合わせ・資料請求", "#contact"]) + \
-        frag_body(f, ["routes", "services", "proof", "cases", "foundation", "dx", "pathway", "contact"])
-    emit("ja", "/corporate/", "法人の方へ｜知日株式会社", "知日株式会社の法人向けサービス：大学提携・留学生の送り出し、中国人材の紹介・定着支援、法人研修・語学。",
-         body, ld(ORG, bc("ja", items)), corp=True, priority="0.8",
-         scripts='<script src="/assets/config.js"></script><script src="/assets/form.js"></script>' + CORP_SCRIPTS)
     items = [(None, "知日について")]
     body = pagehead("ja", "/about/", items, "知日について", "中国と日本の架け橋として、留学生一人ひとりの可能性を広げます。") + \
         frag_body(f, ["philosophy", "representative", "company", "history", "growth", "group", "campuses"])
@@ -359,6 +349,73 @@ def render_frags():
     items = [(None, "プライバシーポリシー")]
     body = pagehead("ja", "/privacy/", items, "プライバシーポリシー") + frag_body(f)
     emit("ja", "/privacy/", "プライバシーポリシー", "知日株式会社の個人情報の取り扱いについて。", body, ld(bc("ja", items)), corp=True, priority="0.3")
+
+
+# ───────── 法人の方へ（/corporate/ 以下。src/biz/*.html。見た目は static/biz.css） ─────────
+BIZ_TOPICS = ["大学提携・留学生送り出し", "人材紹介・採用支援", "法人研修・語学", "その他"]
+BIZ_LINKS = [("/corporate/", "法人の方へ トップ"), ("/corporate/university/", "大学・専門学校の方へ"), ("/corporate/recruit/", "採用をお考えの企業の方へ"),
+             ("/corporate/training/", "研修をお考えの企業の方へ")]
+
+
+def biz_form(path, topic):
+    opts = "".join(f'<option{" selected" if t == topic else ""}>{t}</option>' for t in BIZ_TOPICS)
+    links = "".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in BIZ_LINKS if u != path)
+    return f"""<section class="bct" id="contact"><div class="w"><div class="sideinfo"><h2>法人のお問い合わせ</h2>
+<p>内容を確認し、2営業日以内に担当者からご連絡します。資料のご請求もこちらからどうぞ。</p>
+<a class="tel" href="tel:0362059570">{TEL_CORP}</a><small>法人窓口（平日 10:00–19:00）</small><ul>{links}</ul></div>
+<div><form id="lead-form" class="bform">
+<input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+<div><label for="lf-company">貴社名・貴学名<b>必須</b></label><input id="lf-company" name="company" required maxlength="100" autocomplete="organization"></div>
+<div><label for="lf-dept">部署・役職</label><input id="lf-dept" name="dept" maxlength="100" autocomplete="organization-title"></div>
+<div><label for="lf-name">ご担当者名<b>必須</b></label><input id="lf-name" name="name" required maxlength="40" autocomplete="name"></div>
+<div><label for="lf-email">メールアドレス<b>必須</b></label><input id="lf-email" type="email" name="email" required maxlength="120" autocomplete="email"></div>
+<div><label for="lf-tel">電話番号</label><input id="lf-tel" type="tel" name="tel" maxlength="30" autocomplete="tel"></div>
+<div><label for="lf-topic">ご相談内容<b>必須</b></label><select id="lf-topic" name="topic" required><option value="">選択してください</option>{opts}</select></div>
+<div class="full"><label for="lf-message">詳しい内容</label><textarea id="lf-message" name="message" rows="5" maxlength="1000"></textarea></div>
+<button type="submit" class="btn full">送信する</button>
+<small class="full">いただいた情報は、お問い合わせへの対応だけに使います。<a href="/privacy/">プライバシーポリシー</a></small>
+<div class="form-status full" id="form-status" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></div>
+</form><div class="bdone" id="form-done" role="status" aria-live="polite" aria-hidden="true" tabindex="-1">お問い合わせを受け付けました。担当者からご連絡します。</div></div></div></section>"""
+
+
+HQ_IMG = ('<img src="/static/img/site/group-hq-800.jpg" srcset="/static/img/site/group-hq-400.webp 400w, /static/img/site/group-hq-720.webp 720w, /static/img/site/group-hq-1000.webp 1000w, /static/img/site/group-hq-1600.webp 1600w" '
+          'sizes="(max-width: 900px) 100vw, 42vw" width="800" height="1200" alt="知日塾 東京本部（第二菊月ビル）。7階建ての建物と、入口の「知日教育グループ」の看板">')
+HQ_FLOORS = [("7F", "自習スペース・事務室"), ("3–6F", "教室"), ("2F", "大教室"), ("1F", "受付・面談室")]
+HQ_TEXT = "2026年10月から、第二菊月ビルの1階から7階までを東京本部として使っています。延床面積は約1,880平方メートル。SGG外語学院 高田馬場校も同じ建物にあります。"
+
+
+def biz_hq(rooms=False):
+    """東京本部（第二菊月ビル・7階建て）。法人向けの全ページに入れる。"""
+    fl = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in HQ_FLOORS)
+    ph = "".join(f'<figure><img src="/static/img/site/{k}-800.jpg" srcset="/static/img/site/{k}-400.webp 400w, /static/img/site/{k}-800.webp 800w, /static/img/site/{k}-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 33vw" width="800" height="533" alt="{t}"><figcaption>{t}</figcaption></figure>'
+                 for k, t in (("hq-1f", "1階 ラウンジ"), ("hq-room", "教室"), ("hq-7f", "7階 自習スペース")))
+    # トップページは最初の画面が建物の写真なので、ここは各階の図にする
+    pic = ('<div class="bhqf"><img src="/static/img/site/hq-floors-710.jpg" srcset="/static/img/site/hq-floors-400.webp 400w, /static/img/site/hq-floors-710.webp 710w" sizes="(max-width: 900px) 300px, 400px" width="710" height="1490" alt="東京本部の各階の図。上から7階、3〜6階、2階、1階"></div>') if rooms else HQ_IMG
+    return (f'<section class="bhq" id="tokyo-hq"><div class="bhqm">{pic}<div class="bhqt"><h2>東京本部は、<br>高田馬場の7階建て。</h2><p>{HQ_TEXT}</p><ol>{fl}</ol>'
+            f'<p class="ad">東京都新宿区高田馬場2-16-3 第二菊月ビル</p><a class="blink" href="/access/tokyo/">東京本部を見る →</a></div></div>'
+            + (f'<div class="bhqp">{ph}</div>' if rooms else "") + "</section>")
+
+
+def render_biz():
+    for p in sorted((SRC / "biz").glob("*.html")):
+        g = read_page(p, "ja")
+        path, h1 = g["path"], g["h1"]
+        items = [("/corporate/", "法人の方へ"), (None, g["crumb"])] if g.get("crumb") else [(None, "法人の方へ")]
+        img = f"/static/img/site/{g['photo']}"
+        hq = g["photo"] == "group-hq"  # 建物の縦長写真は7階すべてが入る見せ方にする
+        pic = HQ_IMG[:-1] + ' fetchpriority="high" loading="eager">' if hq else (
+            f'<img src="{img}-1600.jpg" srcset="{img}-800.jpg 800w, {img}-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 44vw" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">')
+        hero = (f'<section class="bhero{" tall" if hq else ""}">{pic}'
+                f'<div class="w">{crumb("ja", items)}<h1>{h1}</h1><p class="lead">{esc(g["lead"])}</p>'
+                f'<div class="bact"><a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a><a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a></div></div></section>')
+        faq = g.get("faq", [])
+        faq_html = ('<section class="bfaq"><div class="w"><h2>よくあるご質問</h2><div>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq) + "</div></div></section>") if faq else ""
+        body = hero + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[FORM]]", biz_form(path, g.get("topic")))
+        lds = [ORG, bc("ja", items)]
+        if faq:
+            lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
+        emit("ja", path, g["title"], g["description"], body, ld(*lds), priority=g.get("priority", "0.8"), biz=True,
+             scripts='<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>')
 
 
 def render_teachers():
@@ -624,6 +681,7 @@ def main():
                 render_page(page, latest)
     render_site_posts(jp_posts)
     render_frags()
+    render_biz()
     render_teachers()
     n = render_redirects(posts)
     urls = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>" for p, d, pr in SITEMAP)
