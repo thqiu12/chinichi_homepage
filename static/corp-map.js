@@ -1,6 +1,7 @@
-// 法人トップの校舎マップ：東アジアの夜景 → 日本 → 高田馬場 → 東京本部 → 高円寺 → 全体。
+// 法人トップの校舎マップ：東アジアの夜景 → 日本 → 高田馬場 → 東京本部 → 高円寺 → 相模原 → 京都 → 大阪 → 全体。
 // corp-top.js が、この段に近づいたときだけ読み込む。使えない端末では .flat（静止画と文章）になる。
-// 建物の形と高さは国土交通省 Project PLATEAU（東京23区 2020年版、53394556・53394542）を加工したもの。
+// 建物の形と高さは国土交通省 Project PLATEAUを加工したもの
+// （東京23区 2020年版、相模原市 2024年版、京都市・大阪市 2025年版）。
 (async()=>{
 const{BASE,SKY,LINE_V,LINE_F:LF0,drive,picture,still,mob,clamp,seg,ease,ss,mix,rad,show,rest,PRG}=window.CORP,$=i=>document.getElementById(i);
 const LINE_F=LF0.replace('clamp((t-2200.-n*130.)/1900.,0.,1.)','clamp(kk*4.-n*.28,0.,1.)').replace('uniform float t,A;','uniform float t,A,kk;');
@@ -9,8 +10,12 @@ const CT=[['成都','知日塾 中国本部',104.07,30.66,.075],['西安','知�
 // ───── 街の校舎。z＝名前を出す高さ
 const BB=[['東京本部','知日塾・SGG外語学院 高田馬場校',70,'r'],['文理校舎','SGG進学アカデミー（2027年4月・予定）',62],['知日美術','',108],['大学院校舎','',152],['大学院校舎','個別指導',58,'r'],['知日音楽','',58],['高田校舎','',92]],
 KB=[['SGG外語学院 <br class="m-br">高円寺校','日本語学校',26],['中央ゼミナール <br class="m-br">1号館','専門学校',34],['中央ゼミナール <br class="m-br">2号館','専門学校',16,'r']];
+// 東京のほかの街。b＝データ、c＝段の番号、L＝名前、f＝階数、z＝光の柱の高さ、S＝まわりの建物を低くする割合、v＝見る位置（パソコン、スマホ）
+const TW=[{b:'sagami',c:6,L:[['神奈川柔整鍼灸<br class="m-br">専門学校','専門学校',30]],f:4,z:120,v:[[-5,13,6,150,2.75,2.1,34],[-5,13,8,215,2.75,2.1,36]]},
+{b:'kyoto',c:7,L:[['知日塾 京都校','進学塾（美術）',9]],f:8,z:150,S:.75,v:[[9,-1,13,135,-1.55,-2.3,34],[9,-1,14,190,-1.55,-2.3,36]]},
+{b:'osaka',c:8,L:[['知日塾 大阪校<br>SGG外語学院 大阪校','進学塾、日本語学校',12]],f:10,z:190,S:.85,v:[[3,22,20,165,4.35,3.65,33],[3,22,22,235,4.35,3.65,36]]}];
 const mkL=(a,c)=>a.map(v=>{const[n,s]=v,r=v[5]||v[3],l=v[6],d=document.createElement('div');d.className='m-lb '+c+(r==='r'?' is-r':'');d.innerHTML=`<b>${n}</b>${s?`<span class="m-s">${s}</span>`:''}${l?`<span class="m-l">${l}</span>`:''}`;$('m-lb').append(d);return d});
-const LC=mkL(CT,''),LB=mkL(BB,''),LK=mkL(KB,'');LC[9].classList.add('is-hq');LB[0].classList.add('is-hq');
+const LC=mkL(CT,''),LB=mkL(BB,''),LK=mkL(KB,'');TW.forEach(o=>o.E=mkL(o.L,''));LC[9].classList.add('is-hq');LB[0].classList.add('is-hq');
 // ───── GL
 const cv=$('m-cv'),gl=cv.getContext('webgl2',{alpha:false,antialias:true});if(!gl)throw Error('webgl2');
 const mk=(v,f)=>{const o=PRG(gl,v,f),l=o.link;o.link=()=>{l.call(o);for(let i=0,n=gl.getProgramParameter(o.p,35718);i<n;i++){const a=gl.getActiveUniform(o.p,i);o.u[a.name.replace('[0]','')]=[gl.getUniformLocation(o.p,a.name),a.type]}};return o};
@@ -24,21 +29,21 @@ const Bm=mk(`in vec4 a;in vec2 b;uniform vec2 R;out vec4 v;void main(){v=vec4(a.
 // 街：実在の建物の形と高さ
 const City=mk(`in vec4 a;in vec4 b;uniform mat4 M;uniform vec3 E;uniform float I,F;uniform vec4 T[8];out vec3 w,n;out vec4 q;out float h;flat out float id;
 void main(){vec3 p=a.xyz;float tg=floor(b.w+.5);vec2 ce=T[0].xy;float dd=length(p.xy);float r=clamp(I*2.2-dd/520.,0.,1.);r=r*r*(3.-2.*r);r*=1.-smoothstep(430.,560.,dd)*.96;if(tg<.5)r*=mix(1.,.22,F*(1.-smoothstep(60.,170.,length(p.xy-ce))));p.z*=r;w=p;n=vec3(cos(b.x),sin(b.x),0.);if(b.x>50.)n=vec3(0.,0.,1.);q=vec4(b.y,a.z,tg,dd);h=a.w;id=b.z;gl_Position=M*vec4(p,1.);}`,
-`precision highp float;in vec3 w,n;in vec4 q;in float h;flat in float id;uniform vec3 E;uniform vec4 T[8];uniform float t,K,FL;out vec4 c;
+`precision highp float;in vec3 w,n;in vec4 q;in float h;flat in float id;uniform vec3 E;uniform vec4 T[8];uniform float t,K,FL,FN,GB;out vec4 c;
 float r1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 void main(){vec3 bg=vec3(.008,.017,.043);float dc=length(E-w);float roof=step(.5,n.z);int ti=int(q.z+.5);float g=ti>0?T[ti-1].w:0.;
 vec3 al=mix(vec3(.022,.036,.078),vec3(.03,.045,.09),r1(vec2(id,3.)));float li=.55+.45*dot(n,normalize(vec3(-.5,.62,.6)));vec3 o=al*li*(roof>.5?1.25:1.)*(.45+.55*smoothstep(0.,14.,w.z));
-float fh=ti==1?h/7.:3.3;vec2 uv=vec2(q.x/2.7,q.y/fh),ce=floor(uv),f=fract(uv);vec2 aa=fwidth(uv)*1.2;float far=smoothstep(.35,1.1,max(aa.x,aa.y));
+float fh=ti==1?h/FN:3.3;vec2 uv=vec2(q.x/2.7,q.y/fh),ce=floor(uv),f=fract(uv);vec2 aa=fwidth(uv)*1.2;float far=smoothstep(.35,1.1,max(aa.x,aa.y));
 float win=smoothstep(.16-aa.x,.16+aa.x,f.x)*smoothstep(.84+aa.x,.84-aa.x,f.x)*smoothstep(.26-aa.y,.26+aa.y,f.y)*smoothstep(.8+aa.y,.8-aa.y,f.y);win=mix(win,.33,far);
 float s=r1(ce+id*7.3),lit=mix(step(.8,s),.2,far);vec3 wc=mix(vec3(1.,.72,.4),vec3(.72,.85,1.),step(.93,s));if(roof<.5)o+=wc*win*lit*(.34+.5*r1(ce.yx+id))*(1.+far*3.);
-for(int i=0;i<8;i++){vec4 z=T[i];if(z.w<=0.)continue;vec3 v=vec3(z.xy,z.z*.6)-w;float d=length(v);o+=vec3(1.,.62,.24)*z.w*exp(-d/34.)*(.25+.75*max(0.,dot(n,v/d)))*.42;}
+for(int i=0;i<8;i++){vec4 z=T[i];if(z.w<=0.)continue;vec3 v=vec3(z.xy,z.z*.6)-w;float d=length(v);o+=vec3(1.,.62,.24)*z.w*exp(-d/34.)*(.25+.75*max(0.,dot(n,v/d)))*.42*GB;}
 if(K>0.&&(q.z<-.5||ti>0)&&g<1.)o+=K*(vec3(.17,.095,.03)*(roof>.5?1.25:.45+.4*li)+vec3(1.,.7,.34)*win*step(.52,s)*(1.-roof)*.34);
 if(g>0.){float fl=ti==1?smoothstep(ce.y,ce.y+1.,FL):1.;vec3 au=roof>.5?vec3(.95,.72,.36)*.55:vec3(.8,.5,.2)*(.24+.2*li)+vec3(1.,.84,.55)*win*(.55+.75*step(.18,s))*fl;float ed=roof>.5?0.:smoothstep(.09,0.,f.y)*(1.-far);au+=vec3(1.,.8,.45)*ed*.6;o=mix(o,au,g);}
 float fo=smoothstep(330.,560.,q.w);o=mix(o,bg,max(fo,1.-exp(-dc/3200.)));c=vec4(o,1.);}`);
 // 地面：街路の闇、校舎からこぼれる光、校舎を結ぶ線と縄張りの境界
-const Gd=mk(`in vec2 q;uniform mat4 M;out vec2 w;void main(){w=q*900.;gl_Position=M*vec4(w,0.,1.);}`,`precision highp float;in vec2 w;uniform vec4 T[8];uniform vec2 V[8];uniform float vn,K,t,I;out vec4 c;
+const Gd=mk(`in vec2 q;uniform mat4 M;out vec2 w;void main(){w=q*900.;gl_Position=M*vec4(w,0.,1.);}`,`precision highp float;in vec2 w;uniform vec4 T[8];uniform vec2 V[8];uniform float vn,K,t,I,GB;out vec4 c;
 float sg(vec2 p,vec2 a,vec2 b){vec2 e=b-a,z=p-a;return length(z-e*clamp(dot(z,e)/dot(e,e),0.,1.));}
-void main(){vec3 bg=vec3(.008,.017,.043),o=vec3(.013,.024,.055);for(int i=0;i<8;i++){vec4 z=T[i];if(z.w<=0.)continue;float d=length(w-z.xy);o+=vec3(1.,.6,.22)*z.w*(exp(-d/26.)*.8+exp(-d/80.)*.12);
+void main(){vec3 bg=vec3(.008,.017,.043),o=vec3(.013,.024,.055);for(int i=0;i<8;i++){vec4 z=T[i];if(z.w<=0.)continue;float d=length(w-z.xy);o+=vec3(1.,.6,.22)*z.w*GB*(exp(-d/26.)*.8+exp(-d/80.)*.12);
 if(i>0){vec2 e=z.xy-T[0].xy;float l=length(e),s=dot(w-T[0].xy,e)/(l*l),x=sg(w,T[0].xy,T[0].xy+e*z.w);float pu=exp(-pow((fract(t*.22+float(i)*.17)-s)*9.,2.));o+=vec3(1.,.8,.48)*(smoothstep(2.6,.4,x)*(.55+1.6*pu)+exp(-x/7.)*.16);}}
 if(vn>2.&&K>0.){float d=1e9,s=1.;int n=int(vn);for(int i=0,j=n-1;i<n;j=i,i++){vec2 e=V[j]-V[i],z=w-V[i];d=min(d,sg(w,V[i],V[j]));bvec3 b=bvec3(w.y>=V[i].y,w.y<V[j].y,e.x*z.y>e.y*z.x);if(all(b)||all(not(b)))s=-s;}d*=s;float ln=abs(d);o+=K*(vec3(1.,.66,.28)*(d<0.?.075+.12*exp(d/30.):0.)+vec3(1.,.84,.5)*(smoothstep(3.2,.8,ln)*1.1+exp(-ln/12.)*.3));}
 float r=length(w);o=mix(bg,o,clamp(I*2.2-r/520.,0.,1.));o=mix(o,bg,smoothstep(330.,600.,r));c=vec4(o,1.);}`);
@@ -86,18 +91,21 @@ function globe(G_,bk,kk,t,fin){const m=mob(),K=[
   lay(e,d?x0-(i===8&&!fl?60:i===6?50:14):x1,Math.max(m?86:108,d?y0+(i===8?14:10):y1-(hq?18:12)),lk,c[5]==='r')});flush(t)}
 // ───── 街
 function town(C,BL,LL,p,t,o){const m=mob(),{M,E}=cam(...o.cam),T=C.T;for(let i=0;i<C.nt;i++)T[i*4+3]=o.lit(i);gl.enable(2929);gl.disable(3042);
- U(Gd,{M,T,V:C.hull,vn:C.hn,K:o.K,t,I:o.I});gl.bindVertexArray(vg.a);gl.depthMask(false);gl.drawArrays(5,0,4);gl.depthMask(true);
- U(City,{M,E,I:o.I,F:o.F,T,t,FL:o.FL,K:o.K});gl.bindVertexArray(C.v.a);gl.drawArrays(4,0,C.n);
+ U(Gd,{M,T,V:C.hull,vn:C.hn,K:o.K,t,I:o.I,GB:o.S===undefined?1:1.7});gl.bindVertexArray(vg.a);gl.depthMask(false);gl.drawArrays(5,0,4);gl.depthMask(true);
+ U(City,{M,E,I:o.I,F:o.S||o.F,GB:o.S===undefined?1:1.7,T,t,FL:o.FL,FN:C.fn||7,K:o.K});gl.bindVertexArray(C.v.a);gl.drawArrays(4,0,C.n);
  gl.enable(3042);gl.blendFunc(770,1);gl.depthMask(false);if(C.cu&&o.K>0){U(Cu,{M,K:o.K,t});gl.bindVertexArray(C.cu.a);gl.drawArrays(4,0,C.cn)}gl.depthMask(true);
- for(let i=0;i<C.nt;i++){const x=T[i*4],y=T[i*4+1],h=T[i*4+2],g=T[i*4+3],top=h+(i||C===CK?BL[i][2]:m?110:112),a=pr(M,x,y,h),b=pr(M,x,y,h+((C===CK?130:top)-h)*g),lb=pr(M,x,y,top),k=H/a[2];if(g>0&&a[2]>0)quad(a[0],a[1],b[0],b[1],Math.max(4,k*(i?5:9)),g*(1-o.F*.7)*.9,0);lay(LL[i],lb[0],lb[1]-14,g*o.lab*(1-o.F),BL[i][3]==='r')}flush(t)}
+ for(let i=0;i<C.nt;i++){const x=T[i*4],y=T[i*4+1],h=T[i*4+2],g=T[i*4+3],top=h+(i||C!==CB?BL[i][2]:m?110:112),a=pr(M,x,y,h),b=pr(M,x,y,h+((C===CB?top:C.z||130)-h)*g),lb=pr(M,x,y,top),k=H/a[2];if(g>0&&a[2]>0)quad(a[0],a[1],b[0],b[1],Math.max(4,k*(i?5:9)),g*(1-o.F*.7)*.9,0);lay(LL[i],lb[0],lb[1]-14,g*o.lab*(1-o.F),BL[i][3]==='r')}flush(t)}
 // ───── 進行
-let slow=0,cnt=0;const f=(p,ms,dt)=>{const t=still?0:ms/1000,m=mob();
+let slow=0,cnt=0;const NX=.36,f=(P,ms,dt)=>{const t=still?0:ms/1000,m=mob(),S=P*(1+NX),A3=.875,x=(S-A3)/NX,inT=x>=0&&x<1,p=S<A3?S:inT?A3:S-NX;
  if(dt<59){slow+=dt;if(++cnt===50){if(slow/50>21&&D>.7){D*=.78;fit()}slow=cnt=0}} // 遅い端末では画素を減らす
  gl.clearColor(.008,.017,.043,1);gl.clear(16640);
- const A1=.445,A2=.735,A3=.875,inC=p>A1&&p<A2,inK=p>=A2&&p<A3,back=p>=A3;
- if(!inC&&!inK){const g=back?3-ease(seg(p,A3,.955))*2:p<.27?ease(seg(p,0,.085)):p<.36?1+ease(seg(p,.25,.33)):2+ease(seg(p,.375,A1));globe(g,back?1:seg(p,.06,.19),back?1.6:seg(p,.1,.23)*1.6,t,back)}else LC.forEach(e=>show(e,0));
+ const A1=.445,A2=.735,inC=p>A1&&p<A2,inK=p>=A2&&p<A3,back=p>=A3&&!inT;
+ if(!inC&&!inK&&!inT){const g=back?3-ease(seg(p,A3,.955))*2:p<.27?ease(seg(p,0,.085)):p<.36?1+ease(seg(p,.25,.33)):2+ease(seg(p,.375,A1));globe(g,back?1:seg(p,.06,.19),back?1.6:seg(p,.1,.23)*1.6,t,back)}else LC.forEach(e=>show(e,0));
  if(inC){const q=.4+(p-A1)/(A2-A1)*.345,I=.42+.58*ss(seg(q,.4,.455)),z=ease(seg(q,.585,.67)),lp=seg(q,.43,.515);
   town(CB,BB,LB,q,t,{I,F:z,K:ss(seg(q,.5,.545))*(1-z*.8),lab:1,FL:seg(q,.63,.7)*7.2,lit:i=>i?ss(clamp(lp*4-i*.42)):.75+.25*ss(seg(q,.4,.43)),cam:[mix(m?-2:28,12,z),mix(m?-75:-88,15,z),mix(m?30:14,m?24:16,z),mix(mix(m?1180:980,m?1010:660,ss(seg(q,.4,.5))),m?210:118,z),mix(mix(-.5,.12,seg(q,.4,.585)),1.0,ease(seg(q,.57,.745)))+Math.sin(t*.13)*.03,mix(mix(62,41,ss(seg(q,.4,.5))),m?25:21,z)*rad,m?0:mix(-.16,-.1,z),m?mix(.04,-.16,z):mix(H<700?.24:.12,.06,z)]})}else LB.forEach(e=>show(e,0));
- if(inK){const q=seg(p,A2,A3),I=.45+.55*ss(seg(q,0,.2));town(CK,KB,LK,p,t,{I,F:0,K:0,lab:1-seg(q,.93,1),FL:9,lit:i=>ss(seg(q,.03+i*.08,.2+i*.08)),cam:[m?-7:-6,-15,m?26:19,mix(m?560:430,m?275:172,ss(seg(q,0,.6))),mix(2.55,1.78,ss(seg(q,0,1)))+Math.sin(t*.13)*.03,mix(50,36,ss(seg(q,0,.6)))*rad,m?0:-.2,m?-.06:.14]})}else LK.forEach(e=>show(e,0));
- const C=(i,a,b,c,d)=>show($('m-c'+i),ss(seg(p,a,b))*(1-seg(p,c,d)));C(0,.03,.07,.24,.265);C(1,.3,.33,.37,.39);C(2,.505,.535,.595,.615);C(3,.65,.68,.72,A2);C(4,.775,.81,.855,A3);C(5,.94,.97,1.2,1.3);show($('m-ph'),ss(seg(p,.655,.69))*(1-seg(p,.72,A2)));show($('m-src'),inC||inK?1:0);};
-drive($('m-st'),f)})().catch(()=>document.getElementById('m-st').classList.add('flat'));
+ if(inK){const q=seg(p,A2,A3),I=(.45+.55*ss(seg(q,0,.2)))*(1-.5*seg(q,.93,1));town(CK,KB,LK,p,t,{I,F:0,K:0,lab:1-seg(q,.93,1),FL:9,lit:i=>ss(seg(q,.03+i*.08,.2+i*.08)),cam:[m?-7:-6,-15,m?26:19,mix(m?560:430,m?275:172,ss(seg(q,0,.6))),mix(2.55,1.78,ss(seg(q,0,1)))+Math.sin(t*.13)*.03,mix(50,36,ss(seg(q,0,.6)))*rad,m?0:-.2,m?-.06:.14]})}else LK.forEach(e=>show(e,0));
+ TW.forEach((o,i)=>{const q=x*3-i,on=q>=0&&q<1;show($('m-c'+o.c),on?ss(seg(q,.12,.32))*(1-seg(q,.86,.97)):0);if(!on||!o.C)return o.E.forEach(e=>show(e,0));
+  const v=o.v[m?1:0];town(o.C,o.L,o.E,p,t,{I:(.6+.4*ss(seg(q,0,.2)))*(1-.5*seg(q,.93,1)),S:(o.S||0)*ss(seg(q,.05,.45)),F:0,K:0,lab:1-seg(q,.9,1),FL:20,lit:()=>ss(seg(q,0,.2)),cam:[v[0],v[1],v[2],mix(v[3]*2.3,v[3],ss(seg(q,0,.62))),mix(v[4],v[5],ss(q))+Math.sin(t*.13)*.03,mix(v[6]+14,v[6],ss(seg(q,0,.62)))*rad,m?0:-.2,m?-.06:.14]})});
+ const C=(i,a,b,c,d)=>show($('m-c'+i),ss(seg(p,a,b))*(1-seg(p,c,d)));C(0,.03,.07,.24,.265);C(1,.3,.33,.37,.39);C(2,.505,.535,.595,.615);C(3,.65,.68,.72,A2);C(4,.775,.81,.855,A3);C(5,.94,.97,1.2,1.3);show($('m-ph'),ss(seg(p,.655,.69))*(1-seg(p,.72,A2)));show($('m-src'),inC||inK||inT?1:0);};
+drive($('m-st'),f);
+for(const o of TW){const d=await J(o.b+'.bin');await rest();const C=city(d,1);C.fn=o.f;C.z=o.z;o.C=C;await rest()}})().catch(()=>document.getElementById('m-st').classList.add('flat'));

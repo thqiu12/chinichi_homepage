@@ -82,7 +82,7 @@ html:not(.live) .k-c .vh{position:static;width:auto;height:auto;clip-path:none}
 /* 校舎マップ（動きは corp-map.js）。スクリプトや WebGL が使えないときは静止画と文章を並べる */
 .m-f{display:block;width:100%;height:auto}.m-cap{padding:28px var(--g) 64px}.m-cap h2{font-size:clamp(30px,min(4.8vw,8.2vh),78px)}.m-cap p{margin-top:16px;max-width:27em;color:#D6DBE6;line-height:1.95;text-wrap:pretty}
 #m-lb,#m-ph{display:none}#m-src{padding:0 var(--g) 40px;font-size:11px;line-height:1.5;color:#8F99AF}.m-br{display:none}
-.live #m-st:not(.flat){height:900vh}.live #m-st.flat .k-pin{position:relative;height:auto}#m-st.flat canvas{display:none}
+.live #m-st:not(.flat){height:1190vh}.live #m-st.flat .k-pin{position:relative;height:auto}#m-st.flat canvas{display:none}
 .live #m-st:not(.flat) .m-f{display:none}.live #m-st:not(.flat) :is(#m-lb,#m-ph){display:block}
 #m-p::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,4,11,.55),transparent 18%,transparent 60%,rgba(2,4,11,.72))}.flat #m-p::after,html:not(.live) #m-p::after{display:none}
 .live #m-st:not(.flat) .m-cap{position:absolute;z-index:4;left:var(--g);bottom:11vh;max-width:min(46vw,620px);padding:0;opacity:0;visibility:hidden;text-shadow:0 0 30px #02040B,0 0 12px #02040B}
@@ -96,7 +96,7 @@ html:not(.live) .k-c .vh{position:static;width:auto;height:auto;clip-path:none}
 .k-ls h3{font-size:26px;padding-bottom:16px;border-bottom:1px solid rgba(216,186,126,.5)}.k-ls h3 small{font:400 13px/1 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;color:var(--gd);margin-left:14px;letter-spacing:.06em}
 .k-ls ul{list-style:none;margin:0;padding:0}.k-ls li{border-bottom:1px solid rgba(255,255,255,.12);padding:13px 0;line-height:1.6;display:grid;grid-template-columns:4em 1fr;gap:10px;font-size:15px}.k-ls li b{font:600 17px/1.5 var(--mi);color:#EBD9B0}
 @media(min-width:901px) and (max-height:700px){.live #m-st:not(.flat) .m-cap{bottom:7vh}}
-@media(max-width:900px){.live #m-st:not(.flat){height:800vh}.m-br{display:inline}.m-cap h2{font-size:8.6vw}.m-cap p{font-size:14.5px;margin-top:10px;line-height:1.85}
+@media(max-width:900px){.live #m-st:not(.flat){height:1050vh}.m-br{display:inline}.m-cap h2{font-size:8.6vw}.m-cap p{font-size:14.5px;margin-top:10px;line-height:1.85}
 .live #m-st:not(.flat) .m-cap,.live #m-st:not(.flat) .m-rt{left:var(--g);right:var(--g);bottom:9vh;width:auto;max-width:none}.live .m-rt p{max-width:none}
 .m-lb b{font-size:15px}.m-lb .m-s{display:none!important}.m-lb.is-hq b{font-size:21px}.m-lb.is-full b{font-size:18px}.m-lb.is-hq.is-full b{font-size:25px}.m-lb.is-full .m-l{font-size:10.5px;line-height:1.6}
 #m-ph{display:none!important}.live #m-st:not(.flat) #m-src{left:22px;right:22px;bottom:14px;font-size:9.5px}
