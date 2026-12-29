@@ -312,17 +312,9 @@ def frag_body(f, ids=None):
     return '<div class="corp">' + "".join(out) + "</div>"
 
 
-CORP_SCRIPTS = '<script src="/assets/reveal.js" defer></script>'
 
 
 def render_frags():
-    # 知日について
-    f = frag("corp-index")
-    items = [(None, "知日について")]
-    body = pagehead("ja", "/about/", items, "知日について", "中国と日本の架け橋として、留学生一人ひとりの可能性を広げます。") + \
-        frag_body(f, ["philosophy", "representative", "company", "history", "growth", "group", "campuses"])
-    emit("ja", "/about/", "知日について", "知日株式会社・知日塾について：理念、代表メッセージ、会社概要、沿革、知日教育グループの全体像、拠点。",
-         body, ld(ORG, bc("ja", items)), corp=True, priority="0.8", scripts=CORP_SCRIPTS)
     # プライバシーポリシー
     f = frag("privacy")
     items = [(None, "プライバシーポリシー")]
@@ -375,6 +367,12 @@ def biz_hq(rooms=False):
             + (f'<div class="bhqp">{ph}</div>' if rooms else "") + "</section>")
 
 
+def GROUP_HTML(about=False):
+    """グループの学校（法人トップと「知日について」で共用）。"""
+    s = (SRC / "parts" / "group.html").read_text().strip()
+    return s.replace('<a href="/about/">知日について →</a>', '<a href="/courses/">コースを見る →</a>') if about else s
+
+
 def big_hero(items, h1, lead, pic, act, tall=False):
     return (f'<section class="bhero{" tall" if tall else ""}">{pic}'
             f'<div class="w">{crumb("ja", items)}<h1>{h1}</h1><p class="lead">{esc(lead)}</p><div class="bact">{act}</div></div></section>')
@@ -403,7 +401,7 @@ def render_biz():
         act = (f'<a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a>'
                f'<a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a>')
         faq_html, faq_ld = big_faq(g.get("faq"))
-        body = big_hero(items, g["h1"], g["lead"], pic, act, hq) + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[FORM]]", biz_form(path, g.get("topic")))
+        body = big_hero(items, g["h1"], g["lead"], pic, act, hq) + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[GROUP]]", GROUP_HTML()).replace("[[FORM]]", biz_form(path, g.get("topic")))
         emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True,
              scripts='<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>')
 
@@ -414,11 +412,14 @@ def render_stu():
         g = read_page(p, "ja")
         path = g["path"]
         items = ([("/courses/", "コース")] if path.startswith("/courses/") else []) + ([tuple(g["parent"])] if g.get("parent") else []) + [(None, g.get("crumb", "合格実績"))]
-        pic = site_img(g["photo"], g["alt"]) if g.get("photo") else f'<img src="{g["img"]}" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">'
+        about = path == "/about/"  # 最初の画面は東京本部の建物（7階すべてが入る見せ方）
+        pic = HQ_IMG[:-1] + ' fetchpriority="high" loading="eager">' if about else site_img(g["photo"], g["alt"]) if g.get("photo") else f'<img src="{g["img"]}" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">'
         act = (f'<a class="btn" href="/contact/">入塾について相談する →</a>'
                f'<a class="tel" href="tel:08043409963">{TEL_JP}<small>入塾相談（日本語・中国語）</small></a>')
+        if about:
+            act = '<a class="btn" href="/contact/">入塾について相談する →</a><a class="btn sub" href="/corporate/#contact">法人のお問い合わせ →</a>'
         faq_html, faq_ld = big_faq(g.get("faq"))
-        body = big_hero(items, g["h1"], g["lead"], pic, act) + g["body"].replace("[[FAQ]]", faq_html)
+        body = big_hero(items, g["h1"], g["lead"], pic, act, about) + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=True)).replace("[[GROUP]]", GROUP_HTML(True))
         emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), big=True)
 
 
