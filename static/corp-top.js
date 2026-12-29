@@ -1,7 +1,12 @@
-// 法人トップの動き：スクロールに合わせて 地球 → 街の灯り → 53 → 7,600 → 東京本部 → 各階 と進む。
+// 法人ページの動き。トップは、スクロールに合わせて 地球 → 街の灯り → 53 → 7,600 → 東京本部 → 各階 と進む。
 // WebGL2 が使えない端末では、地球の静止画と写真だけで同じ順に見せる。
 (()=>{
-const ROOT=document.documentElement;if(!ROOT.classList.contains('live')||!document.getElementById('k-st'))return;
+// 法人の全ページ共通：明るい面に入ったら上部の帯を濃くする、文字を順に出す
+const LT=document.getElementById('k-lt'),ro=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('k-on')),{threshold:.18});
+document.querySelectorAll('.k-tx,.k-nb,.k-hd .k-rv').forEach(v=>ro.observe(v));
+if(LT)new IntersectionObserver(e=>document.body.classList.toggle('day',e[e.length-1].isIntersecting),{rootMargin:'0px 0px -92% 0px'}).observe(LT);
+if(!document.getElementById('k-st'))return;
+// ここから法人トップだけ
 const BASE=document.currentScript.src.replace(/corp-top\.js.*$/,'corp/');
 const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)],mob=()=>innerWidth<901,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>clamp((p-a)/(b-a)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,ss=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,rad=Math.PI/180;
@@ -11,9 +16,7 @@ const rest=()=>new Promise(r=>'requestIdleCallback'in window?requestIdleCallback
 function drive(stage,draw){let cur=0,on=0,run=0,last=0;const goal=()=>clamp(-stage.getBoundingClientRect().top/(stage.offsetHeight-innerHeight));cur=goal();
  const f=t=>{const g=goal(),dt=Math.min(60,t-last||16.7);last=t;cur+=(g-cur)*(still?1:1-Math.exp(-dt/95));if(Math.abs(g-cur)<.0001)cur=g;draw(cur,t,dt);run=on;if(on)requestAnimationFrame(f)};
  new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on&&!run){run=1;last=0;requestAnimationFrame(f)}},{rootMargin:'20% 0px'}).observe(stage)}
-// ───── 表示の切り替え
-const ro=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('k-on')),{threshold:.18});all('.k-tx,.k-nb,.k-hd .k-rv').forEach(v=>ro.observe(v));
-new IntersectionObserver(e=>document.body.classList.toggle('day',e[e.length-1].isIntersecting),{rootMargin:'0px 0px -92% 0px'}).observe($('k-lt'));
+// ───── 学校の写真
 const ims=all('.k-im');drive($('k-scs'),()=>{for(const m of ims){const b=m.getBoundingClientRect();if(b.bottom>-99&&b.top<innerHeight+99)m.firstElementChild.style.transform=`translate3d(0,${still?-7:-13.5*clamp((innerHeight-b.top)/(innerHeight+b.height))}%,0)`}});
 // ───── 7階建てを昇る
 const fl=all('.k-bld img'),pd=all('.k-ph div'),cp=all('.k-cp'),CT=[0,.27,.5,.76];

@@ -377,6 +377,14 @@ def big_hero(items, h1, lead, pic, act, tall=False):
             f'<div class="w">{crumb("ja", items)}<h1>{h1}</h1><p class="lead">{esc(lead)}</p><div class="bact">{act}</div></div></section>')
 
 
+def corp_hero(items, g):
+    """法人の下層ページの最初の画面（写真は static/corp/<photo>-1000/-1600.webp）。"""
+    img = f"/static/corp/{g['photo']}"
+    return (f'<section class="k k-hr"><img src="{img}-1600.webp" srcset="{img}-1000.webp 1000w, {img}-1600.webp 1600w" sizes="max(100vw, 150vh)" alt="{esc(g["alt"])}" fetchpriority="high" loading="eager">'
+            f'<div>{crumb("ja", items)}<h1>{g["h1"]}</h1><p class="k-ld">{esc(g["lead"])}</p><p class="k-go"><a class="k-a" href="#contact">{g["cta"]} →</a></p>'
+            f'<p class="k-tel"><a class="k-th" href="tel:0362059570">{TEL_CORP}</a><small>法人窓口 平日 10:00–19:00</small></p></div></section>')
+
+
 def site_img(name, alt):
     img = f"/static/img/site/{name}"
     return (f'<img src="{img}-1600.jpg" srcset="{img}-800.jpg 800w, {img}-1600.jpg 1600w" sizes="(max-width: 900px) 100vw, 44vw" '
@@ -395,13 +403,11 @@ def render_biz():
         g = read_page(p, "ja")
         path = g["path"]
         items = [("/corporate/", "法人の方へ"), (None, g["crumb"])] if g.get("crumb") else [(None, "法人の方へ")]
-        top = g.get("top", False)  # 法人トップは最初の画面から本文側（src/biz/index.html と static/corp-top.*）で作る
-        act = (f'<a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a>'
-               f'<a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a>')
         faq_html, faq_ld = big_faq(g.get("faq"))
-        hero = "" if top else big_hero(items, g["h1"], g["lead"], site_img(g["photo"], g["alt"]), act)
-        body = hero + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq()).replace("[[FORM]]", biz_form(path, g.get("topic")))
-        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True, top=top,
+        # 法人トップは最初の画面から本文側（src/biz/index.html と static/corp-top.*）で作る
+        hero = "" if g.get("top") else corp_hero(items, g)
+        body = hero + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq()).replace("[[SCHOOLS]]", (SRC / "parts" / "schools.html").read_text().strip()).replace("[[FORM]]", biz_form(path, g.get("topic")))
+        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True, top=True,
              scripts='<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>')
 
 
