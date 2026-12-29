@@ -153,7 +153,7 @@ main>section.s:last-of-type{padding-bottom:0}
 @media(max-width:1180px){header.g nav a:not(.c){padding:8px 7px;font-size:13px}}
 @media(max-width:900px){.pagehead{padding:96px 0 44px}.pagehead.has-img{padding-top:0}.pagehead>img{position:relative;width:100%;height:220px;clip-path:none;margin-bottom:26px}
 .pagehead.has-img .w>*{max-width:none}.layout{grid-template-columns:1fr}.side{position:static}footer .w{grid-template-columns:1fr 1fr}footer .w>div:first-child{grid-column:1/-1}
-.hbtn{font-size:16px;padding:14px 20px}.prose table{display:block;overflow-x:auto}.prose th:first-child,.prose td:first-child{white-space:nowrap}.hero .sticker{width:112px;top:auto;bottom:46%;right:4%}.hero .sticker b{font-size:38px}.hero .sticker small{font-size:10px}.list li a{grid-template-columns:1fr}.h2 .more{margin-left:0}}
+.hbtn{font-size:16px;padding:14px 20px}.hero .sticker{width:112px;top:auto;bottom:46%;right:4%}.hero .sticker b{font-size:38px}.hero .sticker small{font-size:10px}.list li a{grid-template-columns:1fr}.h2 .more{margin-left:0}}
 
 /* ───── 日本サイト：日本語フォント、講師一覧、言語切替 ───── */
 html[lang="ja"]{--zh:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","YuGothic","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif}
@@ -207,7 +207,7 @@ footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-weight:700}
 .sform .form-status{padding:14px 16px;background:#fff;border-left:6px solid var(--navy);line-height:1.7}.sform .form-status[hidden]{display:none}.sform .form-status.is-error{border-color:#9D2208;color:#9D2208}
 .sdone{display:none;margin:8px 0 40px;padding:28px;background:var(--soft);border:3px solid var(--ink);font-weight:700}
 @media(max-width:760px){.sform{grid-template-columns:1fr;padding:20px 16px}.sform fieldset{grid-template-columns:1fr}.sform button{width:100%}}
-.sform button{text-align:center;justify-content:center}.prose td a[href^="tel:"]{white-space:nowrap}.prose td:has(a[href^="tel:"])+td{min-width:10em}
+.sform button{text-align:center;justify-content:center}.prose td a[href^="tel:"]{white-space:nowrap}
 /* トップページ：法人の入口（首屏のすぐ下） */
 .forbiz{background:var(--nd);color:#fff}.forbiz .w{display:grid;grid-template-columns:1.25fr repeat(3,1fr);align-items:stretch}
 .forbiz p{margin:0;padding:24px 0;font-weight:900;font-size:18px;line-height:1.5}
@@ -217,3 +217,19 @@ footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-weight:700}
 .y26{background:var(--navy);color:#fff;padding:36px 36px 30px;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--o)}.y26 p{margin:0;font-weight:800;font-size:18px}.y26>b{display:block;font:800 clamp(64px,8vw,118px)/1 var(--num);color:var(--y);margin:10px 0 18px}.y26>b small{font-size:.32em;color:#fff;margin-left:6px}
 .y26 ul{list-style:none;margin:0;padding:0}.y26 li{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.35);padding:10px 0;font-weight:700;font-size:16px}.y26 li span{font:800 24px/1 var(--num)}
 @media(max-width:900px){.giant.num{font-size:min(27vw,120px)}.y26{padding:24px 22px 18px}}
+
+/* ───── スマホの表・見出しの折り返し・メニューボタン（2026-12-29） ───── */
+html[lang="ja"] body:not(.ctop) main :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.mbtn{align-self:stretch}.ov p span{display:inline-block;margin-right:1.2em}
+.why .h2 em{color:var(--y)}
+.tea figure{background:#fff}.tea .ph{background:var(--y)}
+.cta p a,.side p a:not(.btn){text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.prose td:first-child{min-width:6em}.prose a[href^="tel:"]{white-space:nowrap}
+@media(max-width:760px){
+.prose table:not(.t3) td:first-child{white-space:nowrap}
+.prose .t3{border:0;border-top:3px solid var(--ink);font-size:16px}.prose .t3 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prose .t3 tbody,.prose .t3 tr{display:block}.prose .t3 tr{border-bottom:3px solid var(--ink);padding:16px 0}
+.prose .t3 td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;border:0;padding:3px 0;background:none!important;line-height:1.75}
+.prose .t3 td::before{content:attr(data-l);color:var(--mute);font-size:14px;line-height:28px}
+.prose .t3 td:first-child{display:block;font-weight:900;font-size:18px;padding-bottom:6px;white-space:normal}.prose .t3 td:first-child::before{content:none}.prose .t3 td:has(>span:empty){display:none}.prose .t3 td a{display:inline-block}
+}

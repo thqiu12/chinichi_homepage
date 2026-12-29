@@ -127,3 +127,12 @@
 .bgro thead th{border:0;padding:0 0 12px;font-size:15px;color:#4B5563}.bgro tbody tr:last-child>*{border-bottom:1px solid #C9CFDB}.bgro td{font:800 32px/1.1 var(--num);color:#5A6680}.bgro td:last-child{font-size:46px;color:var(--navy)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:900px){.bgro{padding-top:76px}.bgro table{margin-top:28px}.bgro th:first-child{font-size:14px;width:26%}.bgro thead th{font-size:12.5px}.bgro td{font-size:19px}.bgro td:last-child{font-size:25px}}
+
+/* 白い背景の比較表（.bwide.bcmp）。スマホは1行ごとに積み、列の見出しを添える */
+.bres .bcmp{border-collapse:collapse;width:100%}.bres .bcmp :is(th,td){border-top-color:#C9CFDB}.bres .bcmp tbody tr:last-child>*{border-bottom:1px solid #C9CFDB}
+.bres .bcmp thead th{color:#4B5563}.bres .bcmp tbody th{width:11em;font-size:18px}.bres .btxt th{width:7.5em}
+.bres .bcmp :is(td,thead th):last-child{text-align:left}.bres .bcmp td:last-child{font:inherit;font-size:17px;line-height:1.85;color:var(--ink)}
+.bnote a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.bres .bcmp{display:block}.bres .bcmp tbody{display:block}.bres .bcmp tr{display:block;border-top-color:#C9CFDB}.bres .bcmp tbody tr:last-child{border-bottom:1px solid #C9CFDB}.bres .bcmp tbody tr:last-child>*{border:0}
+.bres .bcmp tbody th{display:block;margin-bottom:6px}.bres .bcmp td,.bres .bcmp td:last-child,.bres .bcmp td:nth-child(2){display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;font-size:16px;line-height:1.8;color:var(--ink);padding:3px 0!important}
+.bres .bcmp td::before{content:attr(data-l);color:#4B5563;font-size:14px;line-height:28px}}

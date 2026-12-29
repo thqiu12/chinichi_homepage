@@ -41,7 +41,7 @@ L = {
     "zh": {"home": "首页", "cta": "电话咨询 →", "cta_href": "tel:08043409963", "lang": ("/", "日本語"), "skip": "跳到正文",
            "menu": "打开菜单", "updated": "更新"},
 }
-PAGE_IMG = {"/courses/": "class-lecture", "/courses/graduate/": "tutoring", "/courses/music/": "music-studio", "/courses/eju/": "teacher-board",
+PAGE_IMG = {"/courses/": "class-lecture", "/access/tokyo/": "group-hq", "/access/osaka/": "campus-osaka", "/access/kyoto/": "campus-kyoto",
             "/courses/sgu/": "class-lecture", "/access/": "takadanobaba", "/recruit/": "tokyo-env-5", "/contact/": "lounge-blue",
             "/zh/access/": "takadanobaba", "/about/": "group-hq", "/teachers/": "class-lecture"}
 PAGE_COLOR = {"/courses/graduate/": "#C8643B", "/courses/art/": "#12A6CF", "/courses/acg/": "#12A6CF", "/courses/music/": "#15171C",
@@ -84,7 +84,7 @@ def head(lang, title, desc, path, extra="", corp=False, biz=False, big=False, to
 <body{' class="ctop"' if top else ''}>
 <a class="skip" href="#main">{L[lang]['skip']}</a>
 <header class="g"><a class="lg" href="{'/' if lang == 'ja' else '/zh/'}"><img src="{'/static/corp/logo-w.webp' if top else '/assets/img/logo.png'}" alt="知日塾 CHINICHI" width="88" height="34" loading="eager"></a><nav aria-label="メイン">{links}<a class="lang" href="{lu}" hreflang="{'zh' if lang == 'ja' else 'ja'}">{lt}</a><a class="c" href="{cta_href}">{cta}</a><button class="mbtn" type="button" aria-label="{L[lang]['menu']}" aria-expanded="false"><i></i><i></i></button></nav></header>
-<div class="ov" aria-label="menu"><div>{big}</div><p>{'入塾相談' if lang == 'ja' else '在日咨询'} {TEL_JP} · {'法人' if lang == 'ja' else '国内'} {TEL_CORP if lang == 'ja' else TEL_CN}</p></div>
+<div class="ov" aria-label="menu"><div>{big}</div><p><span>{'入塾相談' if lang == 'ja' else '在日咨询'} {TEL_JP}</span> <span>{'法人' if lang == 'ja' else '国内'} {TEL_CORP if lang == 'ja' else TEL_CN}</span></p></div>
 """
 
 
@@ -98,9 +98,9 @@ def foot(lang, biz=False):
                 ("联系", [("tel:08043409963", f"日本 {TEL_JP}"), ("tel:4000987929", f"国内 {TEL_CN}"), ("/privacy/", "隐私政策（日语）")])]
     else:
         cta = (f'<section class="cta" id="cta"><div class="w"><h2>目標の大学を、<br>教えてください。</h2><p>志望校・専攻・いまの日本語力をうかがい、書面でプランをお出しします。'
-               f'入塾相談 {TEL_JP}（日本）／{TEL_CN}（中国）</p><a class="b" href="/contact/">無料の進学相談 →</a></div></section>')
+               f'入塾相談 <a href="tel:08043409963">{TEL_JP}</a>（日本）／<a href="tel:4000987929">{TEL_CN}</a>（中国）</p><a class="b" href="/contact/">無料の進学相談 →</a></div></section>')
         cols = [("コース", [("/courses/undergraduate/", "学部進学"), ("/courses/graduate/", "大学院進学"), ("/courses/art/", "知日美術 CHIART"),
-                          ("/courses/acg/", "ACG 学部"), ("/courses/music/", "知日音楽 CHIMUSIC"), ("/courses/sports/", "元気体育"), ("/courses/eju/", "EJU・日本語"),
+                          ("/courses/acg/", "ACGコース"), ("/courses/music/", "知日音楽 CHIMUSIC"), ("/courses/sports/", "元気体育"), ("/courses/eju/", "EJU・日本語"),
                           ("/ryugakusei/", "中国人留学生の方へ")]),
                 ("知日塾", [("/about/", "知日について"), ("/results/", "合格実績"), ("/teachers/", "講師紹介"), ("/access/", "拠点・アクセス"),
                           ("/news/", "ニュース"), ("/recruit/", "採用情報"), ("/contact/", "お問い合わせ")]),
@@ -153,7 +153,7 @@ def pagehead(lang, path, items, h1, lead="", meta="", img=None, cta=None):
 
 SIDE = {"ja": f"""<aside class="side">
 <div class="card"><h3>無料の進学相談</h3><p>志望校・専攻・いまの日本語力を教えてください。書面でプランをお出しします。</p>
-<p><a class="btn" href="/contact/">相談する</a></p><p>日本 {TEL_JP}<br>中国 {TEL_CN}</p></div>
+<p><a class="btn" href="/contact/">相談する</a></p><p>日本 <a href="tel:08043409963">{TEL_JP}</a><br>中国 <a href="tel:4000987929">{TEL_CN}</a></p></div>
 <div class="card"><h3>よく見られるページ</h3><ul>
 <li><a href="/courses/">コース一覧</a></li><li><a href="/results/">合格実績</a></li><li><a href="/teachers/">講師紹介</a></li>
 <li><a href="/access/">拠点・アクセス</a></li><li><a href="/corporate/">法人の方へ</a></li></ul></div>
@@ -228,9 +228,38 @@ def ja_fix(text):
     return re.sub(r"(\d)((?:\s|<[^>]+>)*)枚", r"\1\2件", text)
 
 
+def stack_tables(html):
+    """3列以上の表：スマホでは1行を1枚のカードにする。各セルに列の見出しを持たせる（表示は site.css / biz.css）。"""
+    def table(m):
+        t = m.group(0)
+        hs = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th\b[^>]*>(.*?)</th>", (re.search(r"<thead.*?</thead>", t, re.S) or [""])[0], re.S)]
+        if len(hs) < 3 and "bcmp" not in t[:60]:
+            return t
+        def row(r):
+            i = iter(hs[1:] if "<th" in r.group(0) else hs)
+            return re.sub(r"<td\b([^>]*)>(.*?)</td>", lambda c: f'<td data-l="{esc(next(i, ""))}"{c.group(1)}><span>{c.group(2)}</span></td>', r.group(0), flags=re.S)
+        head, body = t.split("</thead>", 1)
+        head = head.replace('<table class="', '<table class="t3 ', 1) if '<table class="' in head else head.replace("<table", '<table class="t3"', 1)
+        return head + "</thead>" + re.sub(r"<tr\b.*?</tr>", row, body, flags=re.S)
+    return re.sub(r"<table\b.*?</table>", table, html, flags=re.S)
+
+
+def phrase_breaks(html):
+    """日本語の見出しが「講／師」のように語の途中で折り返さないよう、文節の切れ目に <wbr> を入れる。
+    CSS の word-break:auto-phrase は Chrome 系だけなので、iPhone でも同じになるようビルド時に入れる。"""
+    def text(t):
+        t = re.sub(r"(?<=[ぁ-ん、。・｜」）])(?<![おご])(?=[一-龥ァ-ヶA-Za-z0-9])|(?<=[ァ-ヶー])(?=[一-龥])|(?<=[一-龥])(?=[ァ-ヶ])|(?<=[^\s])(?=[（「])", "<wbr>", t)
+        return re.sub(r"(問い|送り|受け|取り)<wbr>(?=[合出付組])", r"\1", t)
+    def head(m):
+        return m.group(1) + "".join(x if x.startswith("<") else text(x) for x in re.split(r"(<[^>]+>)", m.group(2))) + m.group(3)
+    return re.sub(r"(<h[123]\b[^>]*>)(.*?)(</h[123]>)", head, html, flags=re.S)
+
+
 def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False, big=False, top=False):
     if lang == "ja":
         body, title, desc, extra = ja_fix(body), ja_fix(title), ja_fix(desc), ja_fix(extra)
+    if not biz:
+        body = stack_tables(phrase_breaks(body) if lang == "ja" else body)
     write(path, head(lang, title, desc, path, extra, corp, biz, big, top) + f'<main id="main"{" class=bz" if biz or big else ""}>{body}</main>{scripts}' + foot(lang, biz))
     SITEMAP.append((path, UPDATED, priority))
 
@@ -445,22 +474,27 @@ def render_teachers():
     emit("ja", "/teachers/", "講師紹介", "知日塾の講師紹介：文理学部・大学院（文系・理系）・美術・音楽・日本語の講師。出身大学と担当科目。", body, ld(bc("ja", items)))
 
 
+def jdate(d):
+    """2026-10 → 2026年10月、2025-02-27 → 2025年2月27日"""
+    return "".join(f"{int(n)}{u}" for n, u in zip(d.split("-"), "年月日")) if d else ""
+
+
 def render_news(extra=()):
     posts = json.loads((SRC / "data" / "posts.json").read_text())
-    lis = "".join(f'<li><a href="{x["ja_path"]}"><span>{esc(x["titleJa"])}</span><time>{x["date"]}</time></a></li>' for x in extra) + "".join(f'<li><a href="{x["path"]}"><span>{esc(x["title"])}</span><time>{x["date"] or x["category"]}</time></a></li>' for x in posts)
+    lis = "".join(f'<li><a href="{x["ja_path"]}"><span>{esc(x["titleJa"])}</span><time>{jdate(x["date"])}</time></a></li>' for x in extra) + "".join(f'<li><a href="{x["path"]}"><span>{esc(x["title"])}</span><time>{jdate(x["date"]) or x["category"]}</time></a></li>' for x in posts)
     items = [(None, "ニュース")]
     body = pagehead("ja", "/news/", items, "ニュース・合格速報", "合格実績、進学情報、イベントのお知らせ。") + f'<div class="w content"><ul class="list">{lis}</ul></div>'
     emit("ja", "/news/", "ニュース・合格速報", "知日塾のニュース：合格実績、進学情報、イベントのお知らせ。", body, ld(bc("ja", items)), priority="0.6")
     for i, x in enumerate(posts):
         items = [("/news/", "ニュース"), (None, x["title"])]
-        when = f'<time>{x["date"]}</time>　' if x["date"] else ""
+        when = f'<time datetime="{x["date"]}">{jdate(x["date"])}</time>　' if x["date"] else ""
         meta = f'<p class="meta">{when}{esc(x["category"])}</p>'
         pn = '<div class="prevnext">' + (f'<a href="{posts[i - 1]["path"]}">← {esc(posts[i - 1]["title"])}</a>' if i else "<span></span>") + \
              (f'<a href="{posts[i + 1]["path"]}">{esc(posts[i + 1]["title"])} →</a>' if i + 1 < len(posts) else "") + "</div>"
         body = pagehead("ja", "/news/", items, esc(x["title"]), "", meta, img=False) + \
             f'<div class="w content"><div class="layout"><article class="prose">{x["html"]}{pn}</article>{SIDE["ja"]}</div></div>'
         art = {"@context": "https://schema.org", "@type": "Article", "headline": x["title"], "author": {"@id": BASE + "/#org"}, "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + x["path"]}
-        if x["date"]:
+        if len(x["date"]) == 10:
             art["datePublished"] = x["date"]
         desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x["html"]))[:100]
         emit("ja", x["path"], x["title"], desc, body, ld(bc("ja", items), art), priority="0.5")
@@ -624,7 +658,7 @@ def render_site_posts(posts):
 # ───────── 旧URLの転送（GitHub Pages はサーバー側301が使えないので、meta refresh + canonical） ─────────
 def old_target(p, posts):
     for x in posts:
-        if x["old"] == p:
+        if x.get("old") == p:
             return x["path"]
     rules = [(r"^/course/?$", "/courses/"), (r"^/course1/", "/courses/undergraduate/"), (r"^/course2/", "/courses/graduate/"), (r"^/course3/", "/courses/art/"),
              (r"^/course4/", "/courses/music/"), (r"^/course5/", "/courses/sgu/"), (r"^/course6/", "/courses/eju/"), (r"^/case", "/results/"),
@@ -675,7 +709,7 @@ def main():
     if jp_posts:
         NAV["zh"].insert(2, ("/zh/news/", "校区动态"))
     ja_feed = [{"path": x["ja_path"], "title": x["titleJa"], "date": x["date"], "category": ""} for x in ja_posts] + posts
-    latest = {"ja": '<ul class="list">' + "".join(f'<li><a href="{x["path"]}"><span>{esc(x["title"])}</span><time>{x["date"] or x["category"]}</time></a></li>' for x in ja_feed[:6]) + "</ul>",
+    latest = {"ja": '<ul class="list">' + "".join(f'<li><a href="{x["path"]}"><span>{esc(x["title"])}</span><time>{jdate(x["date"]) or x["category"]}</time></a></li>' for x in ja_feed[:6]) + "</ul>",
               "zh": ('<ul class="list">' + "".join(f'<li><a href="{x["path"]}"><span>【{esc(x["campus"])}】{esc(x["title"])}</span><time>{x["date"]}</time></a></li>' for x in jp_posts[:6]) + "</ul>") if jp_posts else ""}
     for lang in ("ja", "zh"):
         for p in sorted((SRC / lang).glob("*")):
