@@ -74,8 +74,8 @@ header.g nav a.on{color:var(--y)}
 .mbtn i{position:absolute;left:18px;right:18px;height:3px;background:#fff;transition:transform .45s cubic-bezier(.32,.72,0,1),top .45s}
 .mbtn i:first-child{top:24px}.mbtn i:last-child{top:33px}
 body.menu .mbtn i:first-child{top:28px;transform:rotate(45deg)}body.menu .mbtn i:last-child{top:28px;transform:rotate(-45deg)}
-.ov{position:fixed;inset:0;z-index:29;background:var(--o);color:#fff;padding:100px 24px 34px;display:flex;flex-direction:column;justify-content:space-between;transform:translateY(-101%);transition:transform .6s cubic-bezier(.32,.72,0,1)}
-body.menu .ov{transform:none}body.menu{overflow:hidden}
+.ov{position:fixed;inset:0;z-index:29;background:var(--o);color:#fff;padding:100px 24px 34px;display:flex;flex-direction:column;justify-content:space-between;transform:translateY(-101%);visibility:hidden;transition:transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
+body.menu .ov{transform:none;visibility:visible;transition-delay:0s}body.menu{overflow:hidden}
 .ov a{display:block;font-weight:900;font-size:clamp(36px,9vw,64px);line-height:1.2;letter-spacing:-.03em;opacity:0;transform:translateY(40px);transition:opacity .5s,transform .6s cubic-bezier(.32,.72,0,1)}
 body.menu .ov a{opacity:1;transform:none}
 body.menu .ov a:nth-child(2){transition-delay:.05s}body.menu .ov a:nth-child(3){transition-delay:.1s}body.menu .ov a:nth-child(4){transition-delay:.15s}body.menu .ov a:nth-child(5){transition-delay:.2s}body.menu .ov a:nth-child(6){transition-delay:.25s}
@@ -208,3 +208,8 @@ footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-weight:700}
 .sdone{display:none;margin:8px 0 40px;padding:28px;background:var(--soft);border:3px solid var(--ink);font-weight:700}
 @media(max-width:760px){.sform{grid-template-columns:1fr;padding:20px 16px}.sform fieldset{grid-template-columns:1fr}.sform button{width:100%}}
 .sform button{text-align:center;justify-content:center}.prose td a[href^="tel:"]{white-space:nowrap}.prose td:has(a[href^="tel:"])+td{min-width:10em}
+/* トップページ：法人の入口（首屏のすぐ下） */
+.forbiz{background:var(--nd);color:#fff}.forbiz .w{display:grid;grid-template-columns:1.25fr repeat(4,1fr);align-items:stretch}
+.forbiz p{margin:0;padding:24px 0;font-weight:900;font-size:18px;line-height:1.5}
+.forbiz a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px;font-weight:800;font-size:15.5px;border-left:1px solid rgba(255,255,255,.24)}.forbiz a::after{content:"→";color:var(--y)}.forbiz a:hover{background:#0C2A63}
+@media(max-width:900px){.forbiz .w{grid-template-columns:1fr 1fr;padding-bottom:22px}.forbiz p{grid-column:1/-1;padding:22px 0 14px}.forbiz p br{display:none}.forbiz a{border:0;border-top:1px solid rgba(255,255,255,.24);padding:16px 6px 16px 0;font-size:14.5px}}

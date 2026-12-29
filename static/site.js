@@ -1,7 +1,7 @@
 // 知日塾官网：菜单开关 + 进场浮现。?shot 参数=截图模式（全部直接显示）
 (function(){
-  var SHOT=location.search.indexOf('shot')>-1;if(SHOT)document.documentElement.classList.add('shot');
-  document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){var o=document.body.classList.toggle('menu');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'关闭菜单':'打开菜单')})});
+  var JA=document.documentElement.lang==='ja',SHOT=location.search.indexOf('shot')>-1;if(SHOT)document.documentElement.classList.add('shot');
+  document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){var o=document.body.classList.toggle('menu');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',JA?(o?'メニューを閉じる':'メニューを開く'):(o?'关闭菜单':'打开菜单'))})});
   document.querySelectorAll('.ov a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('menu')})});
   addEventListener('keydown',function(e){if(e.key==='Escape')document.body.classList.remove('menu')});
   var els=document.querySelectorAll('.rv');
