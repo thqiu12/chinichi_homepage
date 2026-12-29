@@ -105,7 +105,7 @@ def foot(lang, biz=False):
                 ("知日塾", [("/about/", "知日について"), ("/results/", "合格実績"), ("/teachers/", "講師紹介"), ("/access/", "拠点・アクセス"),
                           ("/news/", "ニュース"), ("/recruit/", "採用情報"), ("/contact/", "お問い合わせ")]),
                 ("法人の方へ", [("/corporate/", "法人トップ"), ("/corporate/university/", "大学提携・送り出し"), ("/corporate/recruit/", "人材紹介・採用支援"),
-                             ("/corporate/training/", "法人研修・語学"), ("/privacy/", "プライバシーポリシー")])]
+                             ("/privacy/", "プライバシーポリシー")])]
     c = "".join(f"<div><p class=\"fh\">{h}</p><ul>{''.join(f'<li><a href=\"{u}\">{t}</a></li>' for u, t in items)}</ul></div>" for h, items in cols)
     if biz:  # 法人向けページは最後が問い合わせフォームなので、学生向けの相談の帯は出さない
         cta = ""
@@ -323,9 +323,8 @@ def render_frags():
 
 
 # ───────── 法人の方へ（/corporate/ 以下。src/biz/*.html。見た目は static/biz.css） ─────────
-BIZ_TOPICS = ["大学提携・留学生送り出し", "人材紹介・採用支援", "法人研修・語学", "その他"]
-BIZ_LINKS = [("/corporate/", "法人の方へ トップ"), ("/corporate/university/", "大学・専門学校の方へ"), ("/corporate/recruit/", "採用をお考えの企業の方へ"),
-             ("/corporate/training/", "研修をお考えの企業の方へ")]
+BIZ_TOPICS = ["大学提携・留学生送り出し", "人材紹介・採用支援", "その他"]
+BIZ_LINKS = [("/corporate/", "法人の方へ トップ"), ("/corporate/university/", "大学・専門学校の方へ"), ("/corporate/recruit/", "採用をお考えの企業の方へ")]
 
 
 def biz_form(path, topic):
@@ -636,10 +635,10 @@ def old_target(p, posts):
 def render_redirects(posts):
     new = {x[0] for x in SITEMAP}
     olds = json.loads((SRC / "data" / "old_paths.json").read_text())
-    olds += ["/corporate/index.html", "/corporate/university.html", "/corporate/recruit.html", "/corporate/training.html", "/corporate/results.html",
+    olds += ["/corporate/index.html", "/corporate/university.html", "/corporate/recruit.html", "/corporate/training.html", "/corporate/training/", "/corporate/results.html",
              "/corporate/bunri.html", "/corporate/art.html", "/corporate/acg.html", "/corporate/sports.html", "/privacy.html", "/index.html"]
     repo = {"/corporate/index.html": "/corporate/", "/corporate/university.html": "/corporate/university/", "/corporate/recruit.html": "/corporate/recruit/",
-            "/corporate/training.html": "/corporate/training/", "/corporate/results.html": "/results/", "/corporate/bunri.html": "/courses/undergraduate/",
+            "/corporate/training.html": "/corporate/", "/corporate/training/": "/corporate/", "/corporate/results.html": "/results/", "/corporate/bunri.html": "/courses/undergraduate/",
             "/corporate/art.html": "/courses/art/", "/corporate/acg.html": "/courses/acg/", "/corporate/sports.html": "/courses/sports/", "/privacy.html": "/privacy/"}
     n = 0
     for p in olds:
