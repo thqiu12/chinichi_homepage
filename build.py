@@ -57,7 +57,7 @@ ORG = {"@context": "https://schema.org", "@type": "EducationalOrganization", "@i
 
 
 # ───────── 共通の外枠 ─────────
-def head(lang, title, desc, path, extra="", corp=False, biz=False, big=False):
+def head(lang, title, desc, path, extra="", corp=False, biz=False, big=False, top=False):
     cta, cta_href = ("お問い合わせ →", "#contact") if biz else (L[lang]["cta"], L[lang]["cta_href"])
     full = title if "知日" in title else f"{title}｜知日塾"
     links = "".join(f'<a href="{u}"{" class=on aria-current=page" if u != "/zh/" and path.startswith(u) or u == path else ""}>{t}</a>' for u, t in NAV[lang])
@@ -77,13 +77,13 @@ def head(lang, title, desc, path, extra="", corp=False, biz=False, big=False):
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}/assets/img/og.jpg">
 <link rel="icon" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}{'<link rel="stylesheet" href="/static/biz.css?v=' + UPDATED + '">' if biz or big else ''}
+{fonts}<link rel="stylesheet" href="/static/site.css?v={UPDATED}">{'<link rel="stylesheet" href="/static/corp.css?v=' + UPDATED + '">' if corp else ''}{'<link rel="stylesheet" href="/static/biz.css?v=' + UPDATED + '">' if biz or big else ''}{'<link rel="stylesheet" href="/static/corp-top.css?v=' + UPDATED + '"><script>document.documentElement.classList.add("live")</script><script src="/static/corp-top.js?v=' + UPDATED + '" defer></script>' if top else ''}
 <script src="/static/site.js?v={UPDATED}" defer></script>
 {extra}
 </head>
-<body>
+<body{' class="ctop"' if top else ''}>
 <a class="skip" href="#main">{L[lang]['skip']}</a>
-<header class="g"><a class="lg" href="{'/' if lang == 'ja' else '/zh/'}"><img src="/assets/img/logo.png" alt="知日塾 CHINICHI" width="88" height="34" loading="eager"></a><nav aria-label="メイン">{links}<a class="lang" href="{lu}" hreflang="{'zh' if lang == 'ja' else 'ja'}">{lt}</a><a class="c" href="{cta_href}">{cta}</a><button class="mbtn" type="button" aria-label="{L[lang]['menu']}" aria-expanded="false"><i></i><i></i></button></nav></header>
+<header class="g"><a class="lg" href="{'/' if lang == 'ja' else '/zh/'}"><img src="{'/static/corp/logo-w.webp' if top else '/assets/img/logo.png'}" alt="知日塾 CHINICHI" width="88" height="34" loading="eager"></a><nav aria-label="メイン">{links}<a class="lang" href="{lu}" hreflang="{'zh' if lang == 'ja' else 'ja'}">{lt}</a><a class="c" href="{cta_href}">{cta}</a><button class="mbtn" type="button" aria-label="{L[lang]['menu']}" aria-expanded="false"><i></i><i></i></button></nav></header>
 <div class="ov" aria-label="menu"><div>{big}</div><p>{'入塾相談' if lang == 'ja' else '在日咨询'} {TEL_JP} · {'法人' if lang == 'ja' else '国内'} {TEL_CORP if lang == 'ja' else TEL_CN}</p></div>
 """
 
@@ -228,10 +228,10 @@ def ja_fix(text):
     return re.sub(r"(\d)((?:\s|<[^>]+>)*)枚", r"\1\2件", text)
 
 
-def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False, big=False):
+def emit(lang, path, title, desc, body, extra="", corp=False, priority="0.7", scripts="", biz=False, big=False, top=False):
     if lang == "ja":
         body, title, desc, extra = ja_fix(body), ja_fix(title), ja_fix(desc), ja_fix(extra)
-    write(path, head(lang, title, desc, path, extra, corp, biz, big) + f'<main id="main"{" class=bz" if biz or big else ""}>{body}</main>{scripts}' + foot(lang, biz))
+    write(path, head(lang, title, desc, path, extra, corp, biz, big, top) + f'<main id="main"{" class=bz" if biz or big else ""}>{body}</main>{scripts}' + foot(lang, biz))
     SITEMAP.append((path, UPDATED, priority))
 
 
@@ -367,7 +367,7 @@ def biz_hq(rooms=False):
 
 
 def GROUP_HTML(about=False):
-    """グループの学校（法人トップと「知日について」で共用）。"""
+    """グループの学校（「知日について」で使う）。"""
     s = (SRC / "parts" / "group.html").read_text().strip()
     return s.replace('<a href="/about/">知日について →</a>', '<a href="/courses/">コースを見る →</a>') if about else s
 
@@ -395,13 +395,13 @@ def render_biz():
         g = read_page(p, "ja")
         path = g["path"]
         items = [("/corporate/", "法人の方へ"), (None, g["crumb"])] if g.get("crumb") else [(None, "法人の方へ")]
-        hq = g["photo"] == "group-hq"  # 建物の縦長写真は7階すべてが入る見せ方にする
-        pic = HQ_IMG[:-1] + ' fetchpriority="high" loading="eager">' if hq else site_img(g["photo"], g["alt"])
+        top = g.get("top", False)  # 法人トップは最初の画面から本文側（src/biz/index.html と static/corp-top.*）で作る
         act = (f'<a class="btn" href="#contact">{g.get("cta", "問い合わせる・資料を請求する")} →</a>'
                f'<a class="tel" href="tel:0362059570">{TEL_CORP}<small>法人窓口 平日 10:00–19:00</small></a>')
         faq_html, faq_ld = big_faq(g.get("faq"))
-        body = big_hero(items, g["h1"], g["lead"], pic, act, hq) + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq(rooms=hq)).replace("[[GROUP]]", GROUP_HTML()).replace("[[FORM]]", biz_form(path, g.get("topic")))
-        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True,
+        hero = "" if top else big_hero(items, g["h1"], g["lead"], site_img(g["photo"], g["alt"]), act)
+        body = hero + g["body"].replace("[[FAQ]]", faq_html).replace("[[HQ]]", biz_hq()).replace("[[FORM]]", biz_form(path, g.get("topic")))
+        emit("ja", path, g["title"], g["description"], body, ld(ORG, bc("ja", items), *faq_ld), priority=g.get("priority", "0.8"), biz=True, top=top,
              scripts='<script src="/assets/config.js" defer></script><script src="/assets/form.js" defer></script>')
 
 
