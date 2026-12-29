@@ -34,10 +34,10 @@ jobs:
       - name: フォーム送信のテスト
         run: node --test tests/form-inquiry.test.js
       - name: サイト生成
-        # 独自ドメイン（chinichi-edu.jp）へ切り替えるまでは github.io のプロジェクトURLで公開する。
-        # 切り替え後は SITE_PREFIX を空にし、static/CNAME を置く（README「独自ドメインへの切り替え」）。
+        # 独自ドメイン（chinichi-edu.jp）へ切り替えるまでは github.io のプロジェクトURLで公開する（noindex）。
+        # リポジトリ変数 CUSTOM_DOMAIN を入れると正式版（前置なし・検索に出す）になる（docs/DNS切り替え手順.md）。
         env:
-          SITE_PREFIX: ${{ vars.SITE_PREFIX || '/chinichi_homepage' }}
+          SITE_PREFIX: ${{ !vars.CUSTOM_DOMAIN && '/chinichi_homepage' || '' }}
           # 公開するビルドでは官网动态の取得失敗で止める（記事が消えたサイトを公開しない。前回の公開分がそのまま残る）
           SITE_POSTS_REQUIRED: ${{ github.event_name != 'pull_request' && '1' || '' }}
         run: python3 build.py && python3 tools/check_site.py
