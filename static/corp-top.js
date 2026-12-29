@@ -7,7 +7,7 @@ document.querySelectorAll('.k-tx,.k-nb,.k-hd .k-rv').forEach(v=>ro.observe(v));
 if(LT)new IntersectionObserver(e=>document.body.classList.toggle('day',e[e.length-1].isIntersecting),{rootMargin:'0px 0px -92% 0px'}).observe(LT);
 if(!document.getElementById('k-st'))return;
 // ここから法人トップだけ
-const BASE=document.currentScript.src.replace(/corp-top\.js.*$/,'corp/');
+const SELF=document.currentScript.src,BASE=SELF.replace(/corp-top\.js.*$/,'corp/');
 const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)],mob=()=>innerWidth<901,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>clamp((p-a)/(b-a)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,ss=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,rad=Math.PI/180;
 const show=(e,k)=>{e.style.opacity=k;e.style.visibility=k>.001?'visible':'hidden'};
@@ -100,6 +100,8 @@ float f=x*(1.-x)+y*(1.-y)+z*(1.-z);vec2 e=vec2(sin(r.x*6.28+q.y*.004+T*2.),cos(r
 vec3 au=mix(vec3(1.,.8,.5),vec3(1.,.96,.88),smoothstep(.2,.9,r.y));float vis=smoothstep(.02,.2,p.z)*smoothstep(0.,.12,T);
 v=vec4(mix(au,k,z),mix(mix(vis*.9,mix(.72,1.,r.x),x)*(1.-j),1.,z));gl_PointSize=D*mix(mix(1.5,m*(.75+.6*r.y),x)*(1.+f*1.2),S,z);}`;
 const DOT_F=`precision mediump float;in vec4 v;uniform float z;out vec4 c;void main(){vec2 p=abs(gl_PointCoord-.5);float e=mix(1.-smoothstep(.18,.5,length(p)),1.,z);c=vec4(v.rgb,v.a*e);}`;
+// 校舎マップは近づいてから読み込む
+{const m=$('m-st'),o=new IntersectionObserver(e=>{if(!e[e.length-1].isIntersecting)return;o.disconnect();window.CORP={BASE,SKY,LINE_V,LINE_F,drive,picture,still,mob,clamp,seg,ease,ss,mix,rad,show,rest,PRG};const s=document.createElement('script');s.src=SELF.replace('corp-top.js','corp-map.js');s.onerror=()=>m.classList.add('flat');document.head.append(s)},{rootMargin:'160% 0px'});o.observe(m)}
 async function start(){size();nums();try{SC=await scene()}catch(e){SC=null}
  if(!SC){po.srcset='';po.src=BASE+'globe-jp.webp';po.classList.add('jp')}drive($('k-st'),draw);if(SC){await rest();SC.grains()}
  let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw||!mob()){lw=innerWidth;size();nums();SC&&SC.resize()}})}
